@@ -5,18 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>אתר לימודים | רפואה, אוניברסיטת תל אביב</title>
 <meta name="description" content="סיכומי לימוד לפי נושא לקורסי הרפואה באוניברסיטת תל אביב">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<div class="read-progress" id="read-progress" aria-hidden="true"></div>
 <header class="top">
   <div class="top-inner">
-    <h1><a href="./" style="color:inherit;text-decoration:none">אתר לימודים</a></h1>
-    <span class="sub">רפואה, אוניברסיטת תל אביב</span>
+    <a class="brand" href="./" aria-label="אתר לימודים, דף הבית">
+      <svg class="brand-eye" viewBox="0 0 64 40" aria-hidden="true"><path d="M3 20C12 7 22 2 32 2s20 5 29 18c-9 13-19 18-29 18S12 33 3 20Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="20" r="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="20" r="4.5" fill="currentColor"/></svg>
+      <span class="brand-text"><strong>אתר לימודים</strong><small>רפואה · אוניברסיטת תל אביב</small></span>
+    </a>
     <span class="spacer"></span>
+    <div class="font-ctl" role="group" aria-label="גודל טקסט">
+      <button type="button" id="font-down" aria-label="הקטנת טקסט">א−</button>
+      <button type="button" id="font-up" aria-label="הגדלת טקסט">א+</button>
+    </div>
     <button class="theme" id="theme-btn" type="button">מצב כהה</button>
   </div>
 </header>
-<div class="layout">
+<div class="layout" id="layout">
   <nav class="side" id="side" aria-label="ניווט נושאים"></nav>
   <main id="main"></main>
 </div>
