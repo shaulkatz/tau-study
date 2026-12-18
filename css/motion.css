@@ -39,8 +39,6 @@
   animation:orb-b 18s ease-in-out infinite alternate}
 @keyframes orb-a{to{transform:translate(90px,60px) scale(1.15)}}
 @keyframes orb-b{to{transform:translate(-80px,-50px) scale(1.12)}}
-.hero-inner{transform:translate(calc(var(--px,0) * -10px),calc(var(--py,0) * -7px));
-  transition:transform .25s ease-out}
 .hero-ghost{transform:translate(calc(var(--px,0) * 22px),calc(var(--py,0) * 14px));
   transition:transform .3s ease-out}
 .topic-marquee{overflow:hidden;border-block:1px solid var(--line);padding:14px 0;
@@ -69,5 +67,5 @@ main.swipe-right{animation:swipe-r .32s cubic-bezier(.2,.7,.2,1)}
   .topic-art svg > *{opacity:1;transform:none;animation:none}
   .anim-flow,.anim-pulse,.anim-drift,.anim-spin-slow,.anim-blink,.anim-grow,
   .hero::before,.hero::after,.topic-marquee .track{animation:none}
-  .hero-inner,.hero-ghost{transform:none}
+  .hero-ghost{transform:none}
 }

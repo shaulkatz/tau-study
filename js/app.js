@@ -99,40 +99,6 @@
   var main = document.getElementById("main");
   var layout = document.getElementById("layout");
 
-  /* קשתית ענקית: סיבים, טבעות, אישון שעוקב אחרי המצביע */
-  function irisSvg() {
-    var fibers = "";
-    for (var i = 0; i < 90; i++) {
-      var a = (i / 90) * Math.PI * 2;
-      var wob = Math.sin(i * 12.9898) * 14;
-      var r1 = 88 + (i % 3) * 7, r2 = 238 + wob;
-      var col = i % 5 === 0 ? "rgba(230,179,77,.75)"
-        : i % 2 ? "rgba(47,211,189,.55)" : "rgba(140,230,214,.34)";
-      fibers += "<line x1='" + (300 + Math.cos(a) * r1) + "' y1='" + (300 + Math.sin(a) * r1) +
-        "' x2='" + (300 + Math.cos(a) * r2) + "' y2='" + (300 + Math.sin(a) * r2) +
-        "' stroke='" + col + "' stroke-width='" + (i % 4 === 0 ? 3.4 : 1.8) + "'/>";
-    }
-    var ticks = "";
-    for (var j = 0; j < 60; j++) {
-      var b = (j / 60) * Math.PI * 2;
-      var tr = j % 5 === 0 ? 268 : 278;
-      ticks += "<line x1='" + (300 + Math.cos(b) * tr) + "' y1='" + (300 + Math.sin(b) * tr) +
-        "' x2='" + (300 + Math.cos(b) * 288) + "' y2='" + (300 + Math.sin(b) * 288) +
-        "' stroke='rgba(245,239,224,.5)' stroke-width='2'/>";
-    }
-    return "<svg class='hero-iris' viewBox='0 0 600 600' aria-hidden='true'>" +
-      "<circle cx='300' cy='300' r='292' fill='none' stroke='rgba(245,239,224,.16)' stroke-width='1.5'/>" +
-      "<g class='ring-slow'>" + ticks + "</g>" +
-      "<circle cx='300' cy='300' r='252' fill='none' stroke='rgba(230,179,77,.55)' stroke-width='2.5'/>" +
-      "<g class='fibers'>" + fibers + "</g>" +
-      "<circle cx='300' cy='300' r='150' fill='none' stroke='rgba(47,211,189,.35)' stroke-width='1.5'/>" +
-      "<g id='pupil'>" +
-      "<circle cx='300' cy='300' r='86' fill='#020a08'/>" +
-      "<circle cx='300' cy='300' r='86' fill='none' stroke='#e6b34d' stroke-width='3.5'/>" +
-      "<circle cx='268' cy='264' r='17' fill='rgba(255,255,255,.85)'/>" +
-      "<circle cx='330' cy='338' r='7' fill='rgba(255,255,255,.35)'/></g></svg>";
-  }
-
   /* האישון עוקב אחרי עכבר ומגע, עם החלקה */
   function initHeroPointer() {
     var hero = document.querySelector(".hero");
@@ -163,21 +129,6 @@
     var done = loadDone();
     var n = c.topics.filter(function (t) { return done[c.id + "/" + t.id]; }).length;
     return { done: n, total: c.topics.length, pct: c.topics.length ? Math.round(n / c.topics.length * 100) : 0 };
-  }
-
-  function heroHtml(kicker, title, desc, stats, pct, ghost) {
-    var s = stats.map(function (st) {
-      return "<div><b>" + st[0] + "</b><span>" + st[1] + "</span></div>";
-    }).join("");
-    return "<section class='hero'>" + irisSvg() +
-      "<div class='hero-ghost' aria-hidden='true'>" + esc(ghost) + "</div>" +
-      "<div class='hero-inner'><div class='kicker'>" + esc(kicker) + "</div>" +
-      "<h2>" + esc(title) + "</h2><p>" + esc(desc) + "</p>" +
-      "<div class='hero-stats'>" + s + "</div>" +
-      (pct === null ? "" :
-        "<div class='hero-progress'><div class='bar'><i style='width:" + pct + "%'></i></div>" +
-        "<span>" + pct + "% מהקורס נלמד</span></div>") +
-      "</div><div class='scroll-cue'>גללו לפרקים</div></section>";
   }
 
   /* אייקוני פרקים למסך הבית */
@@ -258,9 +209,9 @@
         "<span class='ch-go' aria-hidden='true'>←</span></span>" +
         "<span class='ch-bar'><i style='width:" + pct + "%'></i></span></span></a>";
     }).join("");
-    return "<section class='chapters-home'><div class='chapters-head reveal'>" +
-      "<div><small>חמישה פרקים · ארבעה עשר נושאים</small><h3>הפרקים</h3></div>" +
-      "<p>כל פרק בצבע שלו, עם ההתקדמות שלכם בתוכו. לחיצה קופצת ישר לפרק בקורס.</p></div>" +
+    return "<section class='chapters-strip' aria-label='חמשת פרקי הקורס'>" +
+      "<div class='strip-head hh-anim' style='--d:740ms'><small>חמישה פרקים · ארבעה עשר נושאים</small>" +
+      "<span>בחרו פרק, או לחצו על חלק בקשתית</span></div>" +
       "<div class='chapter-cards'>" + cards + "</div></section>";
   }
 
@@ -452,10 +403,8 @@
       "stroke-dasharray='" + circ + "' stroke-dashoffset='" + (circ * (1 - p.pct / 100)) + "'/></svg>" +
       "<b>" + p.pct + "%</b></div>" +
       "<div><h3>התקדמות הלמידה</h3>" + continueHtml + "</div></div>" +
-      "</div></div>" +
-      "<div class='scroll-cue'>גללו לפרקים</div></section>";
+      "</div></div>" + chapterCardsHtml(c) + "</section>";
 
-    html += chapterCardsHtml(c);
     html += "<div class='course-body'>" + practiceCta(c) + "</div>";
     main.innerHTML = html;
     initHeroPointer(); initReveal();
@@ -600,12 +549,27 @@
     document.title = c.title + " | אתר לימודים";
     var p = progressOf(c);
     var totalQ = c.topics.reduce(function (a, t) { return a + (t.questions ? t.questions.length : 0); }, 0);
-    var html = "<nav class='crumb-nav' aria-label='ניווט חזרה'>" +
+    var circ2 = 2 * Math.PI * 34;
+    var html = "<section class='chapters-banner'>" + starsHtml() +
+      "<div class='cb-iris' aria-hidden='true'><img src='" + HERO.irisSmall +
+      "' alt='' loading='lazy'><span class='cb-ring'></span></div>" +
+      "<div class='cb-copy'><nav class='crumb-nav' aria-label='ניווט חזרה'>" +
       "<a href='./'>כל הקורסים</a><span aria-hidden='true'>/</span>" +
       "<a href='?course=" + c.id + "'>" + esc(c.title) + "</a><span aria-hidden='true'>/</span>" +
       "<span aria-current='page'>הפרקים</span></nav>" +
-      heroHtml("קלרקשיפ · סמסטר א׳ · חמישה פרקים", c.title, c.description,
-      [[p.total, "נושאים"], [totalQ, "שאלות חזרה"], [p.done, "נלמדו"]], p.pct, "עיניים");
+      "<span class='hh-kicker'>קלרקשיפ · סמסטר א׳ · חמישה פרקים</span>" +
+      "<h2 class='cb-title'>רפואת <span>עיניים</span></h2>" +
+      "<p class='cb-desc'>" + esc(c.description) + "</p>" +
+      "<div class='cb-stats'><span><b>" + p.total + "</b> נושאים</span>" +
+      "<span><b>" + totalQ + "</b> שאלות חזרה</span>" +
+      "<span><b>" + p.done + "</b> נלמדו</span></div></div>" +
+      "<div class='cb-progress'><div class='hh-ring'><svg width='84' height='84' viewBox='0 0 84 84' aria-hidden='true'>" +
+      "<defs><linearGradient id='cb-ring-grad' x1='0' y1='0' x2='1' y2='1'>" +
+      "<stop offset='0%' stop-color='#2fd3bd'/><stop offset='100%' stop-color='#e6b34d'/></linearGradient></defs>" +
+      "<circle class='ring-bg' cx='42' cy='42' r='34' fill='none' stroke-width='8'/>" +
+      "<circle class='ring-fg cb-fg' cx='42' cy='42' r='34' fill='none' stroke-width='8' " +
+      "stroke-dasharray='" + circ2 + "' stroke-dashoffset='" + (circ2 * (1 - p.pct / 100)) + "'/></svg>" +
+      "<b>" + p.pct + "%</b></div><span>מהקורס נלמד</span></div></section>";
     html += "<div class='course-body'>";
     html += practiceCta(c);
     html += eyeMapHtml(c);

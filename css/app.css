@@ -74,36 +74,12 @@ footer{max-width:1320px;margin:0 auto;padding:26px 24px 44px;color:var(--muted);
     radial-gradient(700px 500px at 92% 8%, rgba(230,179,77,.14), transparent 60%),
     linear-gradient(160deg,#04100d 0%,#07302b 58%,#0a4238 100%);
   border-bottom:6px solid var(--gold)}
-.hero-inner{position:relative;z-index:3;width:100%;max-width:1320px;margin:0 auto;
-  padding:72px 24px 96px;transform:translate(calc(var(--px,0)*10px),calc(var(--py,0)*8px))}
-.hero .kicker{font-size:15px;font-weight:800;letter-spacing:.22em;color:var(--gold)}
-.hero h2{font-family:"Secular One","Frank Ruhl Libre",serif;font-weight:400;
-  font-size:clamp(58px,10.5vw,138px);line-height:.98;margin:14px 0 20px;max-width:9ch}
-.hero p{font-size:clamp(17px,2vw,21px);max-width:52ch;margin:0;color:var(--hero-muted);line-height:1.75}
-.hero-stats{display:flex;gap:0;margin-top:44px;flex-wrap:wrap;border-top:1px solid rgba(245,239,224,.28)}
-.hero-stats div{padding:18px 34px 4px 0;margin-inline-end:34px}
-.hero-stats b{font-family:"Secular One",serif;font-weight:400;font-size:clamp(38px,5vw,58px);
-  display:block;line-height:1;color:var(--hero-ink)}
-.hero-stats span{font-size:14px;color:var(--hero-muted);font-weight:600}
-.hero-progress{margin-top:26px;max-width:560px}
-.hero-progress .bar{height:8px;background:rgba(245,239,224,.18);overflow:hidden}
-.hero-progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#2fd3bd);
-  transition:width 1s cubic-bezier(.2,.7,.2,1)}
-.hero-progress span{font-size:13.5px;color:var(--hero-muted);font-weight:700}
 .scroll-cue{position:absolute;bottom:26px;inset-inline-start:24px;z-index:3;color:var(--hero-muted);
   font-size:13px;font-weight:700;letter-spacing:.14em;display:flex;align-items:center;gap:10px}
 .scroll-cue::after{content:"";width:1px;height:44px;background:linear-gradient(180deg,var(--gold),transparent);
   animation:cue 1.8s ease-in-out infinite;transform-origin:top}
 @keyframes cue{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 
-/* קשתית ענקית שעוקבת אחרי המצביע */
-.hero-iris{position:absolute;z-index:1;inset-inline-end:-9vw;top:50%;
-  width:min(78vmin,760px);height:min(78vmin,760px);pointer-events:none;
-  transform:translateY(-50%) translate(calc(var(--px,0)*-22px),calc(var(--py,0)*-16px))}
-.hero-iris .fibers{transform-origin:center;animation:spin 140s linear infinite}
-.hero-iris .ring-slow{transform-origin:center;animation:spin-rev 90s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes spin-rev{to{transform:rotate(-360deg)}}
 .hero-ghost{position:absolute;z-index:0;bottom:-.16em;inset-inline-start:-.04em;
   font-family:"Secular One",serif;font-size:clamp(150px,26vw,380px);line-height:1;
   color:transparent;-webkit-text-stroke:1.5px rgba(245,239,224,.13);pointer-events:none;white-space:nowrap}
@@ -336,9 +312,6 @@ tbody tr:hover{background:color-mix(in srgb,var(--gc) 9%,var(--surface))}
   .side-groups{display:flex;gap:22px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch}
   .side-group{min-width:210px;margin-top:12px}
   .hero{min-height:calc(100svh - 61px)}
-  .hero-inner{padding:52px 20px 92px}
-  .hero-iris{inset-inline-end:-46vw;opacity:.75}
-  .hero-stats div{padding-inline-end:0;margin-inline-end:26px}
   .topic-cards{grid-template-columns:1fr}
   .topic-card,.topic-cards.count-1 .topic-card,
   .topic-cards.count-3 .topic-card:nth-child(n),
