@@ -1,0 +1,98 @@
+/* המחשות לימודיות: מסגרת .topic-art לאיורי SVG של הנושאים.
+   נשען על משתני app.css (--surface, --line, --ink, --muted, --accent, --gold, --gc)
+   ולכן עובד במצב כהה ובהיר בלי שינויים נוספים.
+   מבנה צפוי:
+     <figure class="topic-art">
+       <h3 class="topic-art-title">…</h3>   (או h3/h4 רגיל)
+       <div class="topic-art-stage">…svg…</div>   (ה-svg יכול לשבת גם ישירות)
+       <figcaption class="topic-art-caption">…</figcaption>   (או figcaption/p רגיל)
+     </figure> */
+
+/* צבעי פרקים לאיורים: בהירים על רקע כהה, עמוקים על רקע בהיר (כמו --gc באתר) */
+.topic-art{
+  --art-teal:#2fd3bd; --art-blue:#57a8ff; --art-orange:#ff8a5c;
+  --art-gold:#e6b34d; --art-red:#ff6b5e;
+}
+html[data-theme="light"] .topic-art{
+  --art-teal:#0b7a6a; --art-blue:#1c62b8; --art-orange:#c24e1e;
+  --art-gold:#8a5a10; --art-red:#b3261e;
+}
+
+.topic-art{
+  position:relative;
+  margin:40px 0;
+  padding:26px 28px 22px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-top:5px solid var(--gc,var(--accent));
+  border-radius:6px;
+  box-shadow:var(--shadow);
+  color:var(--ink);
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* כותרת האיור */
+.topic-art .topic-art-title,
+.topic-art > h3,
+.topic-art > h4{
+  margin:0 0 6px;
+  font-family:"Secular One","Frank Ruhl Libre",serif;
+  font-weight:400;
+  font-size:clamp(22px,3vw,30px);
+  line-height:1.2;
+  color:var(--ink);
+}
+
+/* אזור האיור עצמו */
+.topic-art .topic-art-stage{
+  direction:ltr; /* קואורדינטות ה-SVG שמאל־לימין; הטקסט העברי בתוכו מסודר RTL */
+}
+.topic-art svg{
+  display:block;
+  width:100%;
+  height:auto;
+  color:var(--ink);
+}
+.topic-art svg text{
+  font-family:"Heebo","Segoe UI",Arial,sans-serif;
+  unicode-bidi:plaintext;
+}
+
+/* כיתוב מסביר מתחת לאיור */
+.topic-art .topic-art-caption,
+.topic-art > figcaption,
+.topic-art > p{
+  margin:14px 0 0;
+  padding-top:14px;
+  border-top:1px dashed var(--line);
+  color:var(--muted);
+  font-size:15.5px;
+  line-height:1.7;
+  max-width:72ch;
+}
+
+/* מובייל: שומרים על תוויות קריאות ומאפשרים גלילה אופקית של האיור בלבד */
+@media (max-width:640px){
+  .topic-art{
+    margin:28px 0;
+    padding:20px 16px 16px;
+  }
+  .topic-art svg{
+    min-width:600px;
+  }
+  .topic-art .topic-art-caption,
+  .topic-art > figcaption,
+  .topic-art > p{
+    font-size:14.5px;
+  }
+}
+
+@media print{
+  .topic-art{
+    box-shadow:none;
+    break-inside:avoid;
+    overflow:visible;
+  }
+  .topic-art svg{min-width:0}
+}

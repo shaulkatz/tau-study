@@ -199,9 +199,19 @@
         "<div class='cf-side'><b>" + p.pct + "%</b><span>נלמדו " + p.done + " מתוך " +
         p.total + " נושאים</span><div class='bar'><i style='width:" + p.pct + "%'></i></div></div></a>";
     });
+    courses.forEach(function (c) { html += practiceCta(c); });
     html += "</div>";
     main.innerHTML = html;
     initHeroPointer(); initReveal();
+  }
+
+  function practiceCta(c) {
+    var n = (window.QUESTIONS || []).filter(function (q) { return q.course === c.id; }).length;
+    if (!n) return "";
+    return "<a class='practice-cta reveal' href='?course=" + c.id + "&practice=1'>" +
+      "<span class='pc-num'>" + n + "</span><span><h3>תרגול שחזורים</h3>" +
+      "<p>שאלות אמיתיות מבוחני כניסה קודמים, עם תשובות והסברים. תרגול או מבחן מלא עם ציון.</p></span>" +
+      "<span class='pc-go'>לתרגול ←</span></a>";
   }
 
   function topicCard(c, t, idx, delay) {
@@ -308,6 +318,7 @@
     var html = heroHtml("קלרקשיפ · סמסטר א׳ · חמישה פרקים", c.title, c.description,
       [[p.total, "נושאים"], [totalQ, "שאלות חזרה"], [p.done, "נלמדו"]], p.pct, "עיניים");
     html += "<div class='course-body'>";
+    html += practiceCta(c);
     html += eyeMapHtml(c);
     html += "<div class='toolbar'><h3>הפרקים</h3>" +
       "<input class='search' id='card-search' type='search' placeholder='חיפוש בנושאים' aria-label='חיפוש בנושאים'></div>" +
@@ -381,7 +392,8 @@
       rest.forEach(function (t) { html += sideItem(c, t, active, done, groupOf(t.id)); });
       html += "</ul></div>";
     }
-    html += "</div><a class='side-home' href='?course=" + c.id + "'>← כל הפרקים בקורס</a>";
+    html += "</div><a class='side-home' href='?course=" + c.id + "&practice=1'>תרגול שחזורים ←</a>" +
+      "<a class='side-home' href='?course=" + c.id + "'>← כל הפרקים בקורס</a>";
     side.innerHTML = html;
     document.getElementById("search").addEventListener("input", function (e) {
       var q = e.target.value.trim();
@@ -420,6 +432,12 @@
       " · נושא " + (idx + 1) + " מתוך " + c.topics.length + "</div>" +
       "<h2>" + esc(t.title) + "</h2></div>" +
       "<p class='lead'>" + esc(t.lead) + "</p>";
+    var art = (window.TOPIC_ART || {})[t.id];
+    if (art) {
+      html += "<figure class='topic-art reveal'><h3 class='topic-art-title'>" +
+        esc(art.title) + "</h3><div class='topic-art-stage'>" + art.svg + "</div>" +
+        "<figcaption class='topic-art-caption'>" + esc(art.caption) + "</figcaption></figure>";
+    }
     html += secHead("נקודות מפתח", t.points.length + " נקודות");
     html += "<ul class='points'>";
     t.points.forEach(function (p, i) {
@@ -473,6 +491,10 @@
     var key = c.id + "/" + t.id;
     html += "<label class='done-row'><input type='checkbox' id='done-box'" +
       (done[key] ? " checked" : "") + "> סיימתי ללמוד את הנושא</label>";
+    var qn = (window.QUESTIONS || []).filter(function (q) {
+      return q.course === c.id && q.topic === t.id; }).length;
+    if (qn) html += "<div><a class='topic-practice-link' href='?course=" + c.id +
+      "&practice=1&topic=" + t.id + "'>תרגלו " + qn + " שאלות שחזור בנושא הזה ←</a></div>";
     html += "</article>";
     var prev = c.topics[idx - 1], next = c.topics[idx + 1];
     html += "<nav class='prev-next'>";
@@ -501,7 +523,26 @@
   }
 
   /* אתחול לפי כתובת */
-  if (!course) { renderHome(); return; }
+  if (!course) {
+    renderHome();
+    if (courseId) {
+      var note = document.createElement("p");
+      note.className = "no-results"; note.style.display = "block";
+      note.textContent = "הקישור הוביל לקורס שלא קיים. הנה הקורסים שכן יש:";
+      main.querySelector(".course-body").prepend(note);
+    }
+    return;
+  }
+  if (params.get("practice")) {
+    side.style.display = "none";
+    layout.classList.add("home");
+    var titles = {};
+    course.topics.forEach(function (t) { titles[t.id] = t.title; });
+    window.Practice.render(main, course, titles,
+      function (tid) { return gStyle(groupOf(tid)); },
+      titles[topicId] ? topicId : null);
+    return;
+  }
   if (!topicId) { renderCourse(course); return; }
   var topic = course.topics.filter(function (t) { return t.id === topicId; })[0] || course.topics[0];
   renderSide(course, topic);
