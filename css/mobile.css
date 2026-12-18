@@ -1,4 +1,6 @@
 /* ליטוש מובייל: נטען אחרון ומתקן פריסה ברוחב טלפון בכל המסכים. */
+/* כפתור מגירה ורקע כהה: רק במובייל ורק בעמוד נושא */
+.side-toggle,.side-scrim,.side-close{display:none}
 @media (max-width:900px){
   html,body{overflow-x:clip}
   img,svg,table{max-width:100%}
@@ -58,11 +60,49 @@
   .topic-card .big-num{font-size:48px}
   .topic-card .foot{flex-wrap:wrap}
 
-  /* ניווט צד במובייל */
-  nav.side{margin-top:12px}
-  .side-groups{gap:14px;scroll-snap-type:x proximity;padding-bottom:12px}
-  .side-group{min-width:min(72vw,240px);scroll-snap-align:start}
-  .topic-list a{min-height:44px;padding:10px}
+  /* ניווט צד במובייל: מגירה נסתרת, התוכן של הנושא ראשון וברור */
+  .layout{gap:0}
+  nav.side{position:fixed;top:0;bottom:0;inset-inline-start:0;z-index:90;
+    width:min(86vw,340px);max-width:340px;margin:0;padding:20px 18px 28px;
+    max-height:none;overflow-y:auto;overscroll-behavior:contain;
+    border:none;border-inline-end:1px solid var(--line);border-radius:0;
+    box-shadow:-24px 0 60px rgba(0,0,0,.55);
+    transform:translateX(110%);visibility:hidden;
+    transition:transform .32s cubic-bezier(.2,.7,.2,1),visibility 0s linear .32s}
+  body.side-open{overflow:hidden}
+  body.side-open nav.side{transform:none;visibility:visible;
+    transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+  .side-close{display:flex;align-items:center;justify-content:center;float:left;
+    width:44px;height:44px;margin:-6px 0 6px -6px;border:1px solid var(--line);
+    border-radius:50%;background:var(--surface2);color:var(--ink);
+    font:inherit;font-size:26px;line-height:1;cursor:pointer}
+  nav.side h2{font-size:27px;overflow-wrap:break-word}
+  nav.side .search{font-size:16px;min-height:50px}
+  .progress-ring{flex-wrap:wrap}
+  .side-groups{display:block;overflow:visible;padding-bottom:0}
+  .side-group{min-width:0;margin-top:20px}
+  .side-group h3{font-size:13.5px;line-height:1.5;overflow-wrap:break-word}
+  .topic-list a{min-height:48px;padding:11px 10px;font-size:16.5px;line-height:1.45}
+  .topic-list a span:last-child{overflow-wrap:break-word}
+  .side-home{display:block;margin-top:4px;padding:13px 10px;min-height:48px;
+    border-top:1px solid var(--line);line-height:1.45}
+  .side-scrim{display:block;position:fixed;inset:0;z-index:84;
+    background:rgba(2,8,7,.62);opacity:0;pointer-events:none;transition:opacity .3s}
+  body.side-open .side-scrim{opacity:1;pointer-events:auto}
+  body.has-side .side-toggle{display:inline-flex;align-items:center;gap:10px;
+    position:fixed;inset-inline-start:16px;z-index:85;
+    bottom:calc(16px + env(safe-area-inset-bottom,0px));
+    min-height:54px;padding:0 22px;border:none;border-radius:999px;
+    background:var(--accent);color:var(--accent-ink);font:inherit;
+    font-size:17px;font-weight:800;cursor:pointer;
+    box-shadow:0 16px 36px -10px rgba(0,0,0,.65);
+    transition:opacity .25s,transform .25s}
+  body.side-open .side-toggle{opacity:0;pointer-events:none;transform:translateY(8px)}
+  .side-toggle-bars{display:inline-flex;flex-direction:column;gap:4px}
+  .side-toggle-bars i{display:block;width:20px;height:2.5px;border-radius:2px;
+    background:currentColor}
+  /* מקום לכפתור הצף כדי שלא יכסה את סוף התוכן */
+  body.has-side main{padding-bottom:76px}
 
   /* פרק לימוד */
   article.topic{padding-top:18px}

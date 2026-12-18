@@ -104,6 +104,55 @@
   var side = document.getElementById("side");
   var main = document.getElementById("main");
   var layout = document.getElementById("layout");
+  var sideToggle = document.getElementById("side-toggle");
+  var sideScrim = document.getElementById("side-scrim");
+  var mobileNav = window.matchMedia("(max-width: 900px)");
+
+  /* מגירת ניווט במובייל: התוכן ראשון, הניווט נפתח מכפתור צף */
+  function syncDrawerA11y() {
+    var open = document.body.classList.contains("side-open");
+    if (sideToggle) sideToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (mobileNav.matches && !open) {
+      side.setAttribute("aria-hidden", "true");
+      if ("inert" in side) side.inert = true;
+    } else {
+      side.removeAttribute("aria-hidden");
+      if ("inert" in side) side.inert = false;
+    }
+  }
+  function openSide() {
+    document.body.classList.add("side-open");
+    syncDrawerA11y();
+    var closeBtn = side.querySelector(".side-close");
+    if (closeBtn) closeBtn.focus();
+  }
+  function closeSide(returnFocus) {
+    if (!document.body.classList.contains("side-open")) { syncDrawerA11y(); return; }
+    document.body.classList.remove("side-open");
+    syncDrawerA11y();
+    if (returnFocus && sideToggle) sideToggle.focus();
+  }
+  function hideSide() {
+    side.style.display = "none";
+    document.body.classList.remove("has-side", "side-open");
+    syncDrawerA11y();
+  }
+  if (sideToggle) sideToggle.addEventListener("click", openSide);
+  if (sideScrim) sideScrim.addEventListener("click", function () { closeSide(true); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeSide(true);
+  });
+  if (mobileNav.addEventListener) mobileNav.addEventListener("change", function () {
+    if (!mobileNav.matches) document.body.classList.remove("side-open");
+    syncDrawerA11y();
+  });
+
+  /* מעבר מסך מתחיל מראש העמוד, אלא אם יש עוגן מפורש בכתובת */
+  function scrollTop() {
+    if (location.hash) return;
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+  }
 
   /* האישון עוקב אחרי עכבר ומגע, עם החלקה */
   function initHeroPointer() {
@@ -252,7 +301,7 @@
   ];
 
   function renderLanding() {
-    side.style.display = "none";
+    hideSide();
     layout.classList.add("home");
     document.title = "אתר לימודים | רפואה, אוניברסיטת תל אביב";
     var byId = {};
@@ -357,7 +406,7 @@
   }
 
   function renderCourseHome(c) {
-    side.style.display = "none";
+    hideSide();
     layout.classList.add("home");
     document.title = c.title + " | אתר לימודים";
     var p = progressOf(c);
@@ -550,7 +599,7 @@
   }
 
   function renderCourse(c) {
-    side.style.display = "none";
+    hideSide();
     layout.classList.add("home");
     document.title = c.title + " | אתר לימודים";
     var p = progressOf(c);
@@ -629,10 +678,13 @@
   }
 
   function renderSide(c, active) {
+    side.style.display = "";
+    document.body.classList.add("has-side");
     var done = loadDone();
     var p = progressOf(c);
     var circ = 2 * Math.PI * 26;
-    var html = "<h2>" + esc(c.title) + "</h2><p class='side-sub'>סיכומים לפי נושא</p>" +
+    var html = "<button type='button' class='side-close' aria-label='סגירת תפריט הנושאים'>×</button>" +
+      "<h2>" + esc(c.title) + "</h2><p class='side-sub'>סיכומים לפי נושא</p>" +
       "<div class='progress-ring'><svg width='64' height='64' viewBox='0 0 64 64'>" +
       "<circle class='ring-bg' cx='32' cy='32' r='26' fill='none' stroke-width='7'/>" +
       "<circle class='ring-fg' cx='32' cy='32' r='26' fill='none' stroke-width='7' " +
@@ -660,6 +712,11 @@
       "<a class='side-home' href='?course=" + c.id + "'>← מסך הקורס</a>" +
       "<a class='side-home' href='./'>→ כל הקורסים</a>";
     side.innerHTML = html;
+    syncDrawerA11y();
+    side.querySelector(".side-close").addEventListener("click", function () { closeSide(true); });
+    side.querySelectorAll("a").forEach(function (a) {
+      a.addEventListener("click", function () { closeSide(false); });
+    });
     document.getElementById("search").addEventListener("input", function (e) {
       var q = e.target.value.trim();
       document.querySelectorAll(".topic-list li").forEach(function (li) {
@@ -732,6 +789,32 @@
     var words = chapterText(t).split(/\s+/).filter(Boolean).length;
     return Math.max(2, Math.round(words / 170));
   }
+  /* תמונה ריאליסטית עם תוויות עברית מעליה, בתחילת הפרק */
+  function photoStageHtml(p) {
+    return "<div class='topic-photo-stage'><img src='" + p.src + "' alt='" +
+      esc(p.title) + "' loading='lazy'>" +
+      (p.labels || []).map(function (l) {
+        return "<span class='photo-label' style='left:" + l[1] + "%;top:" + l[2] +
+          "%'><i aria-hidden='true'></i>" + esc(l[0]) + "</span>";
+      }).join("") + "</div>";
+  }
+  function photoHtml(t) {
+    var p = (window.TOPIC_PHOTOS || {})[t.id];
+    if (!p) return "";
+    var extraKey = t.id === "glaucoma" ? "normal-fundus" :
+      t.id === "retina" ? "oct" : null;
+    var extra = extraKey ? (window.EXTRA_PHOTOS || {})[extraKey] : null;
+    var html = "<figure class='topic-photo reveal'><h3 class='topic-photo-title'>" +
+      esc(p.title) + "</h3><div class='topic-photo-grid" + (extra ? " pair" : "") + "'>" +
+      photoStageHtml(p);
+    if (extra) html += photoStageHtml(extra);
+    html += "</div><figcaption class='topic-photo-caption'>" + esc(p.caption) +
+      (extra ? " " + esc(extra.caption) : "") +
+      "<small>תמונה ריאליסטית שנוצרה להמחשה לימודית, לא צילום של מטופל אמיתי. האיור הסכמטי בהמשך הפרק מסביר את המנגנון.</small>" +
+      "</figcaption></figure>";
+    return html;
+  }
+
   function artHtml(t) {
     var art = (window.TOPIC_ART || {})[t.id];
     if (!art) return "";
@@ -845,7 +928,7 @@
       "<div class='topic-band'><div class='ghost' aria-hidden='true'>" + pad(idx + 1) + "</div>" +
       "<div class='crumb'><a href='./'>כל הקורסים</a> · <a href='?course=" + c.id + "'>" + esc(c.title) + "</a> · " + esc(g.name) +
       " · נושא " + (idx + 1) + " מתוך " + c.topics.length + "</div>" +
-      "<h2>" + esc(t.title) + "</h2></div>";
+      "<h2>" + esc(t.title) + "</h2></div>" + photoHtml(t);
     if (t.chapter) {
       var ch = t.chapter;
       var sd = stepsOf(t);
@@ -994,6 +1077,7 @@
   /* אתחול לפי כתובת: נחיתה כללית, מסך קורס, פרקים, נושא, תרגול */
   if (!course) {
     renderLanding();
+    scrollTop();
     if (courseId) {
       var note = document.createElement("p");
       note.className = "landing-note"; note.setAttribute("role", "alert");
@@ -1004,22 +1088,25 @@
     return;
   }
   if (params.get("practice")) {
-    side.style.display = "none";
+    hideSide();
     layout.classList.add("home");
     var titles = {};
     course.topics.forEach(function (t) { titles[t.id] = t.title; });
     window.Practice.render(main, course, titles,
       function (tid) { return gStyle(groupOf(tid)); },
       titles[topicId] ? topicId : null);
+    scrollTop();
     return;
   }
   if (!topicId) {
     if (params.get("chapters")) renderCourse(course);
     else renderCourseHome(course);
+    scrollTop();
     return;
   }
   var topic = course.topics.filter(function (t) { return t.id === topicId; })[0] || course.topics[0];
   renderSide(course, topic);
   renderTopic(course, topic);
+  scrollTop();
   initReveal();
 })();
