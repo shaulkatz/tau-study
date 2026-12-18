@@ -1,0 +1,78 @@
+:root{
+  --bg:#f7f5f0; --surface:#ffffff; --ink:#1c2321; --muted:#5c6663;
+  --line:#ddd8cd; --accent:#0f5e5c; --accent-ink:#ffffff;
+  --warn-bg:#fdf0ec; --warn-line:#c8452c; --warn-ink:#7c2413;
+  --ok:#1e7a46; --radius:10px;
+}
+html[data-theme="dark"]{
+  --bg:#14181a; --surface:#1e2427; --ink:#e8e6df; --muted:#a3aba8;
+  --line:#333b3f; --accent:#3fa8a2; --accent-ink:#0c1a19;
+  --warn-bg:#2c1d19; --warn-line:#d4654a; --warn-ink:#f0b7a6;
+  --ok:#4cc38a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;line-height:1.65}
+a{color:var(--accent)}
+header.top{border-bottom:2px solid var(--ink);background:var(--surface)}
+.top-inner{max-width:1080px;margin:0 auto;padding:18px 20px;display:flex;
+  align-items:baseline;gap:16px;flex-wrap:wrap}
+.top h1{font-size:26px;margin:0;font-weight:700}
+.top .sub{color:var(--muted);font-size:14px}
+.top .spacer{flex:1}
+button.theme{background:none;border:1px solid var(--line);border-radius:var(--radius);
+  color:var(--ink);padding:6px 14px;cursor:pointer;font-size:14px}
+.layout{max-width:1080px;margin:0 auto;padding:20px;display:grid;
+  grid-template-columns:280px 1fr;gap:28px;align-items:start}
+nav.side{position:sticky;top:16px;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+nav.side h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600}
+.search{width:100%;padding:9px 12px;border:1px solid var(--line);
+  border-radius:var(--radius);background:var(--bg);color:var(--ink);font-size:15px}
+.topic-list{list-style:none;margin:12px 0 0;padding:0}
+.topic-list li{margin:2px 0}
+.topic-list a{display:flex;gap:8px;align-items:baseline;padding:7px 9px;
+  border-radius:8px;text-decoration:none;color:var(--ink);font-size:15px}
+.topic-list a:hover{background:var(--bg)}
+.topic-list a.active{background:var(--accent);color:var(--accent-ink)}
+.topic-list .done-mark{color:var(--ok);font-size:13px;visibility:hidden}
+.topic-list li.done .done-mark{visibility:visible}
+.topic-list a.active .done-mark{color:var(--accent-ink)}
+.progress{margin-top:14px;font-size:13px;color:var(--muted)}
+.progress-bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;width:0}
+main{min-width:0}
+article.topic{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:28px 30px}
+article h2{font-size:30px;margin:0 0 6px;line-height:1.25}
+article .lead{font-size:17px;color:var(--ink);margin:10px 0 4px}
+article h3{font-size:19px;margin:26px 0 8px;border-bottom:1px solid var(--line);
+  padding-bottom:5px}
+article ul{margin:8px 0;padding-inline-start:22px}
+article li{margin:5px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:right;vertical-align:top}
+th{background:var(--bg);font-weight:600}
+.redflags{background:var(--warn-bg);border:1px solid var(--warn-line);
+  border-radius:var(--radius);padding:14px 18px;margin:16px 0}
+.redflags h3{border:none;margin:0 0 6px;color:var(--warn-ink);font-size:17px}
+details.qa{border:1px solid var(--line);border-radius:var(--radius);
+  padding:10px 16px;margin:8px 0;background:var(--bg)}
+details.qa summary{cursor:pointer;font-weight:600}
+details.qa p{margin:8px 0 2px}
+.done-row{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;font-size:15px}
+.done-row input{width:19px;height:19px;accent-color:var(--accent)}
+.course-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.course-card{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);padding:20px;text-decoration:none;color:var(--ink)}
+.course-card h3{margin:0 0 6px;font-size:20px}
+.course-card p{margin:0;color:var(--muted);font-size:14px}
+footer{max-width:1080px;margin:0 auto;padding:10px 20px 34px;color:var(--muted);font-size:13px}
+@media (max-width:760px){
+  .layout{grid-template-columns:1fr;padding:14px}
+  nav.side{position:static}
+  article.topic{padding:20px 16px}
+  article h2{font-size:24px}
+  table{font-size:14px}
+}
