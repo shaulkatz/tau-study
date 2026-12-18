@@ -40,6 +40,12 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
     });
   }
+  function rich(s) {
+    return esc(s).replace(/\*\*([^*]+)\*\*/g, "<strong class='eng'>$1</strong>");
+  }
+  function clinicalOf(t) {
+    return (window.TOPIC_CLINICAL || {})[t.id] || null;
+  }
 
   function applyTheme(t) {
     document.documentElement.setAttribute("data-theme", t);
@@ -700,7 +706,17 @@
       });
       if (t.chapter && t.chapter.case) sp.push(t.chapter.case.title, t.chapter.case.text);
       if (t.chapter && t.chapter.bridge) sp.push(t.chapter.bridge);
-      return sp.join(" ");
+      var clin = clinicalOf(t);
+      if (clin) {
+        sp = sp.concat(clin.approach || [], clin.examFocus || []);
+        (clin.approachBullets || []).forEach(function (b) { sp.push(b[0], b[1]); });
+        (clin.numbers || []).forEach(function (n) { sp.push(n[0], n[1], n[2]); });
+        (clin.distinctions || []).forEach(function (d) { sp.push(d[0], d[1], d[2]); });
+        Object.keys(clin.stepBullets || {}).forEach(function (k) {
+          clin.stepBullets[k].forEach(function (b) { sp.push(b[0], b[1]); });
+        });
+      }
+      return sp.join(" ").replace(/\*\*/g, "");
     }
     if (!t.chapter) return "";
     var parts = (t.chapter.intro || []).slice();
@@ -738,7 +754,48 @@
       "</div>" + (st.art.caption ? "<figcaption>" + esc(st.art.caption) + "</figcaption>" : "") +
       "</figure>";
   }
-  function stepsHtml(sd) {
+  function leadBulletsHtml(items, cls) {
+    if (!items || !items.length) return "";
+    return "<ul class='lead-bullets " + (cls || "") + "'>" + items.map(function (b) {
+      return "<li><strong>" + rich(b[0]) + "</strong> " + rich(b[1]) + "</li>";
+    }).join("") + "</ul>";
+  }
+  function approachHtml(clin) {
+    if (!clin || !clin.approach) return "";
+    return "<section class='approach-box reveal' id='approach'>" +
+      "<div class='approach-kicker'>גישה קלינית</div>" +
+      "<h3>איך ניגשים לנושא הזה במרפאה ובמבחן</h3>" +
+      clin.approach.map(function (para) { return "<p>" + rich(para) + "</p>"; }).join("") +
+      leadBulletsHtml(clin.approachBullets, "approach-bullets") + "</section>";
+  }
+  function examHtml(clin) {
+    if (!clin) return "";
+    var html = "";
+    if (clin.numbers && clin.numbers.length) {
+      html += "<section class='numbers-box reveal' id='numbers'><h3>מספרים וספים שצריך לדעת</h3>" +
+        "<div class='numbers-grid'>" + clin.numbers.map(function (n) {
+          return "<div class='number-row'><span class='number-label'>" + rich(n[0]) +
+            "</span><strong class='number-value'>" + rich(n[1]) + "</strong>" +
+            "<span class='number-meaning'>" + rich(n[2]) + "</span></div>";
+        }).join("") + "</div></section>";
+    }
+    if (clin.distinctions && clin.distinctions.length) {
+      html += "<section class='distinctions-box reveal' id='distinctions'><h3>הבחנות שמבלבלות במבחן</h3>" +
+        clin.distinctions.map(function (d) {
+          return "<div class='distinction'><div class='distinction-pair'><strong>" + rich(d[0]) +
+            "</strong><span class='distinction-vs'>מול</span><strong>" + rich(d[1]) +
+            "</strong></div><p>" + rich(d[2]) + "</p></div>";
+        }).join("") + "</section>";
+    }
+    if (clin.examFocus && clin.examFocus.length) {
+      html += "<section class='exam-box reveal' id='exam'><div class='exam-kicker'>דגשים למבחן</div>" +
+        "<h3>מה באמת שואלים על זה</h3><ul class='exam-list'>" +
+        clin.examFocus.map(function (f) { return "<li>" + rich(f) + "</li>"; }).join("") +
+        "</ul></section>";
+    }
+    return html;
+  }
+  function stepsHtml(sd, clin) {
     var html = "<p class='steps-intro'>נלמד את הנושא <strong>צעד אחד בכל פעם</strong>. " +
       "בכל צעד יש רעיון אחד, הסבר קצר, דוגמה ואיור. אם משהו לא ברור, חזרו צעד אחד אחורה לפני שממשיכים.</p>";
     var partNo = 0;
@@ -753,8 +810,9 @@
         "<div><div class='step-kicker'>צעד " + (i + 1) + " מתוך " + sd.steps.length + "</div>" +
         "<h4>" + esc(st.h) + "</h4></div></div>" +
         "<div class='step-body'>" +
-        (st.body || []).map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") +
-        "</div>";
+        (st.body || []).map(function (para) { return "<p>" + rich(para) + "</p>"; }).join("") +
+        "</div>" +
+        leadBulletsHtml(clin && clin.stepBullets ? clin.stepBullets[String(i)] : null, "step-bullets");
       if (st.term) {
         html += "<div class='step-term'><b>מושג חדש: " + esc(st.term[0]) + "</b>" +
           esc(st.term[1]) + "</div>";
@@ -795,15 +853,31 @@
         html += "<div class='chapter-meta'><span><b>" + readingMinutes(t) +
           "</b> דקות קריאה</span><span><b>" + sd.steps.length +
           "</b> צעדים קטנים</span><span>מושגים מוסברים, איור בכל צעד</span></div>";
-        html += "<nav class='chapter-toc' aria-label='צעדי הפרק'>" +
-          "<a href='#glossary'>מושגים</a>" +
+        var clin = clinicalOf(t);
+        var tocParts = [];
+        sd.steps.forEach(function (st, i) {
+          if (st.part) tocParts.push({ part: st.part, i: i });
+        });
+        html += "<nav class='chapter-toc toc-hier' aria-label='תוכן עניינים של הפרק'>" +
+          (clin ? "<a class='toc-main' href='#approach'>גישה קלינית</a>" : "") +
+          "<a class='toc-main' href='#glossary'>מושגים</a>" +
+          tocParts.map(function (tp) {
+            return "<a class='toc-part' href='#step-" + tp.i + "'>" + esc(tp.part) + "</a>";
+          }).join("") +
+          "<a class='toc-main' href='#summary-art'>איור מסכם</a>" +
+          (clin ? "<a class='toc-main' href='#numbers'>מספרים וספים</a>" +
+            "<a class='toc-main' href='#exam'>דגשים למבחן</a>" : "") +
+          "<a class='toc-main' href='#redflags'>דגלים אדומים</a></nav>" +
+          "<details class='toc-steps'><summary>כל הצעדים בפרק</summary><nav class='chapter-toc' aria-label='צעדי הפרק'>" +
           sd.steps.map(function (st, i) {
             return "<a href='#step-" + i + "'>" + (i + 1) + ". " + esc(st.h) + "</a>";
-          }).join("") + "</nav>";
+          }).join("") + "</nav></details>";
+        html += approachHtml(clin);
         html += glossaryHtml(sd);
-        html += stepsHtml(sd);
-        html += secHead("איור מסכם של הנושא", "כל התמונה ביחד");
+        html += stepsHtml(sd, clin);
+        html += "<div id='summary-art'>" + secHead("איור מסכם של הנושא", "כל התמונה ביחד") + "</div>";
         html += artHtml(t);
+        html += examHtml(clin);
       } else {
         html += "<div class='chapter-meta'><span><b>" + readingMinutes(t) +
           "</b> דקות קריאה</span><span><b>" + ch.sections.length +
@@ -857,7 +931,7 @@
         esc(t.chapter.bridge) + "</p></div>";
     }
     if (t.redFlags && t.redFlags.length) {
-      html += "<div class='redflags reveal'><div class='rf-ghost' aria-hidden='true'>!</div>" +
+      html += "<div class='redflags reveal' id='redflags'><div class='rf-ghost' aria-hidden='true'>!</div>" +
         "<h3><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3 22 20 H2 Z' fill='none' " +
         "stroke='currentColor' stroke-width='2.2' stroke-linejoin='round'/>" +
         "<path d='M12 9.5 V14.5' stroke='currentColor' stroke-width='2.4' stroke-linecap='round'/>" +

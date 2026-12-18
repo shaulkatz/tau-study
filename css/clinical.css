@@ -1,0 +1,48 @@
+/* שכבה קלינית בסגנון סיכום לימודי: גישה, בולטים עם פתיחה מודגשת, מספרים, הבחנות, דגשי מבחן. */
+.eng{font-weight:800;color:var(--gc);unicode-bidi:plaintext}
+.approach-box,.numbers-box,.distinctions-box,.exam-box{max-width:760px;margin:34px 0;padding:30px 32px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.approach-box{border-inline-start:6px solid var(--gc)}
+.approach-kicker,.exam-kicker{color:var(--gc);font-weight:800;letter-spacing:.1em;font-size:.85em}
+.exam-kicker{color:var(--gold)}
+.approach-box h3,.numbers-box h3,.distinctions-box h3,.exam-box h3{font-family:"Assistant",sans-serif;
+  font-size:clamp(24px,3.2vw,32px);font-weight:800;line-height:1.3;margin:6px 0 14px}
+.approach-box p{line-height:1.95;margin:0 0 1em;max-width:62ch}
+.lead-bullets{list-style:none;margin:18px 0 4px;padding:0;max-width:64ch}
+.lead-bullets li{position:relative;padding:9px 26px 9px 0;line-height:1.85;border-top:1px solid var(--line)}
+.lead-bullets li::before{content:"";position:absolute;inset-inline-start:2px;top:20px;width:9px;height:9px;
+  border-radius:50%;background:var(--gc)}
+.lead-bullets li>strong{color:var(--gc)}
+.step-bullets{margin:4px 0 8px;background:color-mix(in srgb,var(--gc) 6%,var(--surface));
+  border:1px solid color-mix(in srgb,var(--gc) 30%,var(--line));border-radius:8px;padding:8px 20px 12px}
+.step-bullets li:first-child{border-top:none}
+.numbers-box{border-inline-start:6px solid var(--gc)}
+.numbers-grid{display:grid;gap:0}
+.number-row{display:grid;grid-template-columns:1.2fr .8fr 1.6fr;gap:14px;align-items:baseline;
+  padding:13px 0;border-top:1px solid var(--line);line-height:1.7}
+.number-row:first-child{border-top:none}
+.number-label{font-weight:700}
+.number-value{color:var(--gc);font-size:1.12em;white-space:nowrap}
+.number-meaning{color:var(--muted)}
+.distinction{padding:16px 0;border-top:1px solid var(--line)}
+.distinction:first-of-type{border-top:none}
+.distinction-pair{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;font-size:1.05em}
+.distinction-pair strong{color:var(--gc)}
+.distinction-vs{color:var(--gold);font-weight:800;font-size:.85em}
+.distinction p{line-height:1.9;margin:7px 0 0;max-width:62ch}
+.exam-box{border-inline-start:6px solid var(--gold);
+  background:color-mix(in srgb,var(--gold) 7%,var(--surface))}
+.exam-list{list-style:none;margin:6px 0 0;padding:0;max-width:64ch}
+.exam-list li{position:relative;padding:10px 28px 10px 0;line-height:1.85;border-top:1px solid var(--line)}
+.exam-list li:first-child{border-top:none}
+.exam-list li::before{content:"★";position:absolute;inset-inline-start:0;top:10px;color:var(--gold);font-size:.95em}
+.toc-hier .toc-main{border-color:color-mix(in srgb,var(--gc) 55%,var(--line));font-weight:800}
+.toc-hier .toc-part{background:color-mix(in srgb,var(--gc) 10%,var(--surface))}
+.toc-steps{max-width:760px;margin:4px 0 8px}
+.toc-steps summary{cursor:pointer;font-weight:800;color:var(--gc);padding:10px 2px;min-height:44px}
+@media(max-width:700px){
+  .approach-box,.numbers-box,.distinctions-box,.exam-box{padding:22px 18px;margin:24px 0}
+  .number-row{grid-template-columns:1fr auto;gap:4px 12px}
+  .number-meaning{grid-column:1/-1}
+  .step-bullets{padding:6px 14px 10px}
+}
