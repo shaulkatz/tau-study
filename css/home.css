@@ -1,0 +1,263 @@
+/* מסך בית קולנועי לפי הקונספט המאושר: קשתית ענקית, תוויות חיות, פרקים זוהרים. */
+
+/* ===== גיבור ===== */
+.home-hero{min-height:calc(100svh - 65px);align-items:stretch;
+  background:
+    radial-gradient(1000px 700px at 82% 42%, rgba(47,211,189,.22), transparent 60%),
+    radial-gradient(760px 520px at 8% 90%, rgba(230,179,77,.13), transparent 60%),
+    radial-gradient(600px 420px at 30% 0%, rgba(87,168,255,.12), transparent 62%),
+    linear-gradient(155deg,#020b09 0%,#04211c 46%,#06302a 78%,#04140f 100%);
+  border-bottom:1px solid rgba(230,179,77,.45)}
+.home-hero::before,.home-hero::after{z-index:0}
+.hh-stars{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hh-stars i{position:absolute;border-radius:50%;background:#c9f5ec;
+  box-shadow:0 0 8px 1px rgba(120,240,220,.8);
+  animation:hh-twinkle 3.6s ease-in-out infinite}
+@keyframes hh-twinkle{0%,100%{opacity:.18;transform:scale(.7)}50%{opacity:.95;transform:scale(1.25)}}
+.hh-grid{position:relative;z-index:2;width:100%;max-width:1400px;margin:0 auto;
+  padding:34px 28px 84px;display:grid;grid-template-columns:1.08fr .92fr;
+  gap:clamp(10px,3vw,48px);align-items:center}
+
+/* כניסה מדורגת */
+.hh-anim{opacity:0;animation:hh-in .9s cubic-bezier(.16,.84,.24,1) forwards;
+  animation-delay:var(--d,0ms)}
+@keyframes hh-in{from{opacity:0;transform:translateY(42px) scale(.985)}
+  to{opacity:1;transform:none}}
+
+/* ===== הקשתית ===== */
+.hh-visual{position:relative;display:flex;justify-content:center;
+  transform:translate(calc(var(--px,0)*-14px),calc(var(--py,0)*-10px));
+  transition:transform .3s ease-out}
+.iris-wrap{position:relative;width:min(46vw,660px);aspect-ratio:1;flex:none}
+.iris-glow{position:absolute;inset:-9%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(47,211,189,.34) 0%,rgba(47,211,189,.12) 46%,transparent 68%);
+  filter:blur(18px);animation:hh-breathe 5.2s ease-in-out infinite}
+@keyframes hh-breathe{0%,100%{opacity:.65;transform:scale(.97)}50%{opacity:1;transform:scale(1.05)}}
+.iris-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;
+  box-shadow:0 0 0 1px rgba(160,240,225,.35),0 0 70px rgba(47,211,189,.35),
+    0 40px 90px -30px rgba(0,0,0,.95),inset 0 0 60px rgba(0,0,0,.6);
+  animation:hh-iris-drift 16s ease-in-out infinite alternate}
+@keyframes hh-iris-drift{from{transform:scale(1) rotate(-.6deg)}to{transform:scale(1.035) rotate(.6deg)}}
+.iris-shade{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 46%,transparent 52%,rgba(1,8,6,.55) 88%,rgba(1,8,6,.92) 100%)}
+.iris-rings{position:absolute;inset:-4.5%;width:109%;height:109%;pointer-events:none;overflow:visible}
+.iris-rings .ring-a{transform-origin:center;animation:spin 70s linear infinite}
+.iris-rings .ring-b{transform-origin:center;animation:spin-rev 110s linear infinite}
+.iris-flare{position:absolute;left:50%;top:63%;width:34%;aspect-ratio:1;pointer-events:none;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,196,92,.5) 0%,rgba(255,160,60,.16) 34%,transparent 66%);
+  filter:blur(6px);animation:hh-breathe 4.4s ease-in-out infinite}
+
+/* תוויות אנטומיות אינטראקטיביות */
+.hh-label{position:absolute;z-index:4;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  padding:7px 16px 8px;border-radius:12px;text-decoration:none;text-align:center;
+  color:#f5efe0;background:rgba(3,20,17,.72);border:1px solid rgba(140,240,222,.5);
+  box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 18px rgba(47,211,189,.18);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s,background .25s}
+.hh-label b{font-size:16.5px;font-weight:800;line-height:1.2;white-space:nowrap}
+.hh-label small{font-size:11.5px;letter-spacing:.06em;color:#a9d8cd;line-height:1.25;white-space:nowrap}
+.hh-label:hover,.hh-label:focus-visible{transform:translate(-50%,-50%) scale(1.13);
+  border-color:var(--gold);background:rgba(6,34,28,.92);outline:none;
+  box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(230,179,77,.45);z-index:6}
+.hh-label .pin{position:absolute;width:11px;height:11px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 3px rgba(230,179,77,.28),0 0 14px rgba(230,179,77,.9)}
+.hh-label .pin::after{content:"";position:absolute;inset:-8px;border-radius:50%;
+  border:1.5px solid rgba(230,179,77,.65);animation:pulse 2.6s ease-out infinite}
+.hh-label .leader{position:absolute;background:linear-gradient(90deg,rgba(230,179,77,.9),rgba(230,179,77,.15));
+  height:1.5px;transform-origin:right center}
+.lbl-cornea{left:79%;top:11%}
+.lbl-cornea .pin{left:-44px;top:44px}
+.lbl-cornea .leader{left:-40px;top:49px;width:44px;transform:rotate(38deg)}
+.lbl-lens{left:88%;top:44%}
+.lbl-lens .pin{left:-52px;top:26px}
+.lbl-lens .leader{left:-48px;top:31px;width:52px}
+.lbl-retina{left:76%;top:80%}
+.lbl-retina .pin{left:-30px;top:52px}
+.lbl-retina .leader{left:-27px;top:26px;width:38px;transform:rotate(112deg)}
+.lbl-angle{left:13%;top:17%}
+.lbl-angle .pin{right:-40px;top:40px}
+.lbl-angle .leader{right:-38px;top:45px;width:42px;transform:rotate(180deg) rotate(-32deg)}
+.lbl-neuro{left:9%;top:72%}
+.lbl-neuro .pin{right:-38px;top:-6px}
+.lbl-neuro .leader{right:-36px;top:0;width:40px;transform:rotate(180deg) rotate(24deg)}
+
+/* ===== טקסט הגיבור ===== */
+.hh-copy{position:relative;z-index:3;padding-inline-start:6px;
+  transform:translate(calc(var(--px,0)*9px),calc(var(--py,0)*7px));
+  transition:transform .3s ease-out}
+.hh-kicker{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border-radius:999px;
+  border:1px solid rgba(140,240,222,.45);background:rgba(4,26,22,.55);
+  color:#bfe9dd;font-size:15px;font-weight:700;letter-spacing:.04em}
+.hh-kicker svg{width:26px;height:17px;color:var(--accent)}
+.hh-title{font-family:"Secular One","Frank Ruhl Libre",serif;font-weight:400;
+  font-size:clamp(76px,9.2vw,152px);line-height:.94;margin:20px 0 6px;color:#fdfaf2;
+  text-shadow:0 18px 50px rgba(0,0,0,.65)}
+.hh-title .line2{display:block;
+  background:linear-gradient(92deg,#2fd3bd 4%,#8fe8d8 34%,#e6b34d 82%,#f4d488 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 26px rgba(47,211,189,.28))}
+.hh-sub{font-size:clamp(21px,2.5vw,30px);font-weight:700;color:#f5efe0;margin:14px 0 4px;
+  display:flex;align-items:center;gap:18px}
+.hh-sub::after{content:"";flex:0 0 74px;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(230,179,77,.85))}
+.hh-desc{font-size:clamp(16px,1.7vw,19px);color:#c4d8cf;margin:6px 0 0;max-width:47ch;line-height:1.75}
+
+/* חיפוש מהיר */
+.hh-search{position:relative;margin-top:26px;max-width:520px}
+.hh-search input{width:100%;padding:15px 52px 15px 20px;border-radius:999px;
+  border:1.5px solid rgba(140,240,222,.4);background:rgba(3,18,15,.72);color:#f5efe0;
+  font:inherit;font-size:16px;box-shadow:inset 0 2px 14px rgba(0,0,0,.5)}
+.hh-search input::placeholder{color:#8fb3a7}
+.hh-search input:focus{outline:none;border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(230,179,77,.25),0 0 26px rgba(230,179,77,.22)}
+.hh-search .hh-search-ico{position:absolute;inset-inline-start:19px;top:50%;
+  transform:translateY(-50%);width:20px;height:20px;color:#8fe8d8;pointer-events:none}
+.hh-results{position:absolute;top:calc(100% + 10px);inset-inline:0;z-index:30;display:none;
+  background:rgba(4,24,20,.97);border:1px solid rgba(140,240,222,.4);border-radius:16px;
+  overflow:hidden;box-shadow:0 34px 60px -18px rgba(0,0,0,.85)}
+.hh-results.open{display:block;animation:hh-in .35s cubic-bezier(.2,.7,.2,1) both}
+.hh-results a{display:flex;align-items:center;gap:12px;padding:13px 20px;color:#f5efe0;
+  text-decoration:none;font-weight:700;border-bottom:1px solid rgba(245,239,224,.09)}
+.hh-results a:last-child{border-bottom:none}
+.hh-results a:hover,.hh-results a:focus-visible{background:rgba(47,211,189,.14);outline:none}
+.hh-results a small{margin-inline-start:auto;color:#a9d8cd;font-weight:600;font-size:13px}
+.hh-results .none{padding:16px 20px;color:#a9d8cd}
+
+/* כפתורי פעולה */
+.hh-ctas{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px}
+.hh-cta{display:inline-flex;align-items:center;gap:14px;padding:16px 34px;border-radius:999px;
+  font-size:19px;font-weight:800;text-decoration:none;transition:transform .25s,box-shadow .25s,filter .25s}
+.hh-cta.main{color:#03211c;background:linear-gradient(92deg,#2fd3bd,#57a8ff);
+  box-shadow:0 16px 38px -10px rgba(47,211,189,.65),0 0 30px rgba(87,168,255,.3)}
+.hh-cta.main:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.1);
+  box-shadow:0 22px 46px -10px rgba(47,211,189,.8),0 0 44px rgba(87,168,255,.45)}
+.hh-cta.main .target{width:34px;height:34px;flex:none;display:grid;place-items:center;
+  border-radius:50%;background:rgba(3,33,28,.85);color:#8fe8d8}
+.hh-cta.main .target svg{width:21px;height:21px}
+.hh-cta.ghost{color:#f5efe0;border:1.5px solid rgba(245,239,224,.5);background:rgba(3,18,15,.4)}
+.hh-cta.ghost:hover{transform:translateY(-3px);border-color:var(--gold);color:#f4d488}
+
+/* סטטיסטיקה והתקדמות */
+.hh-stats{display:flex;gap:0;flex-wrap:wrap;margin-top:30px;color:#c4d8cf;font-size:15.5px;font-weight:600}
+.hh-stats span{display:inline-flex;align-items:center;gap:9px;padding:4px 0}
+.hh-stats span+span{border-inline-start:1px solid rgba(245,239,224,.25);
+  margin-inline-start:22px;padding-inline-start:22px}
+.hh-stats b{color:#fdfaf2;font-size:18px}
+.hh-stats svg{width:19px;height:19px;color:#8fe8d8}
+.hh-progress{margin-top:24px;max-width:520px;display:flex;align-items:center;gap:22px;
+  padding:18px 26px;border-radius:18px;border:1px solid rgba(140,240,222,.35);
+  background:linear-gradient(120deg,rgba(4,30,25,.82),rgba(4,18,15,.6));
+  box-shadow:0 24px 48px -20px rgba(0,0,0,.8)}
+.hh-ring{position:relative;width:92px;height:92px;flex:none}
+.hh-ring svg{transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(47,211,189,.55))}
+.hh-ring .ring-bg{stroke:rgba(245,239,224,.16)}
+.hh-ring .ring-fg{stroke:url(#hh-ring-grad);stroke-linecap:round;
+  transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.2,1)}
+.hh-ring b{position:absolute;inset:0;display:grid;place-items:center;
+  font-family:"Secular One",serif;font-weight:400;font-size:27px;color:#fdfaf2}
+.hh-progress h3{margin:0 0 2px;font-size:20px;color:#fdfaf2}
+.hh-progress p{margin:0;color:#c4d8cf;font-size:15px;line-height:1.55}
+.hh-progress a{color:#8fe8d8;font-weight:800;text-decoration:none}
+.hh-progress a:hover{color:#f4d488}
+
+/* ===== חמשת הפרקים ===== */
+.chapters-home{max-width:1400px;margin:0 auto;padding:64px 28px 8px}
+.chapters-head{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-bottom:30px}
+.chapters-head small{color:var(--gold);font-weight:800;letter-spacing:.2em;font-size:13.5px}
+.chapters-head h3{font-family:"Secular One","Frank Ruhl Libre",serif;font-weight:400;
+  font-size:clamp(38px,5vw,62px);line-height:1.02;margin:4px 0 0}
+.chapters-head p{margin:0;color:var(--muted);font-size:16.5px;max-width:46ch}
+.chapter-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.chapter-card{--gc:var(--g);position:relative;overflow:hidden;display:flex;flex-direction:column;
+  min-height:300px;padding:30px 24px 22px;border-radius:18px;text-decoration:none;color:var(--ink);
+  background:
+    radial-gradient(320px 200px at 50% -12%,color-mix(in srgb,var(--gc) 26%,transparent),transparent 68%),
+    linear-gradient(175deg,var(--surface2),var(--surface));
+  border:1.5px solid color-mix(in srgb,var(--gc) 58%,var(--line));
+  box-shadow:0 26px 50px -26px rgba(0,0,0,.75),
+    0 0 26px -8px color-mix(in srgb,var(--gc) 55%,transparent);
+  transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s,border-color .32s;
+  transform-style:preserve-3d;will-change:transform}
+.chapter-card::after{content:"";position:absolute;inset-inline:0;bottom:0;height:5px;
+  background:linear-gradient(90deg,transparent,var(--gc),transparent);
+  opacity:.85}
+.chapter-card:hover{border-color:var(--gc);
+  box-shadow:0 36px 64px -26px rgba(0,0,0,.85),
+    0 0 46px -6px color-mix(in srgb,var(--gc) 75%,transparent)}
+.chapter-card .ch-num{position:absolute;top:10px;inset-inline-end:16px;
+  font-family:"Secular One",serif;font-size:52px;line-height:1;color:transparent;
+  -webkit-text-stroke:1.6px color-mix(in srgb,var(--gc) 55%,transparent)}
+.chapter-card .ch-ico{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+  color:var(--gc);border:1.5px solid color-mix(in srgb,var(--gc) 65%,transparent);
+  background:color-mix(in srgb,var(--gc) 10%,transparent);
+  box-shadow:0 0 26px -4px color-mix(in srgb,var(--gc) 70%,transparent);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.chapter-card:hover .ch-ico{transform:scale(1.1) rotate(-4deg)}
+.chapter-card .ch-ico svg{width:42px;height:42px}
+.chapter-card h4{font-family:"Frank Ruhl Libre",serif;font-weight:900;
+  font-size:clamp(21px,1.9vw,26px);line-height:1.25;margin:20px 0 8px}
+.chapter-card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
+.chapter-card .ch-foot{margin-top:auto;padding-top:20px}
+.chapter-card .ch-meta{display:flex;align-items:center;gap:10px;font-size:14px;
+  color:var(--muted);font-weight:700}
+.chapter-card .ch-go{margin-inline-start:auto;width:36px;height:36px;flex:none;display:grid;
+  place-items:center;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--gc) 65%,transparent);
+  color:var(--gc);font-size:18px;transition:.3s}
+.chapter-card:hover .ch-go{background:var(--gc);color:#04140f;transform:translateX(-4px)}
+.chapter-card .ch-bar{height:7px;border-radius:99px;margin-top:12px;overflow:hidden;
+  background:color-mix(in srgb,var(--gc) 18%,transparent)}
+.chapter-card .ch-bar i{display:block;height:100%;border-radius:99px;background:var(--gc);
+  box-shadow:0 0 12px color-mix(in srgb,var(--gc) 80%,transparent);
+  transition:width 1s cubic-bezier(.2,.7,.2,1)}
+
+/* ===== מובייל ===== */
+@media (max-width:1080px){
+  .chapter-cards{grid-template-columns:repeat(3,1fr)}
+  .chapter-card{min-height:270px}
+}
+@media (max-width:900px){
+  .home-hero{min-height:0}
+  .hh-grid{grid-template-columns:1fr;padding:26px 18px 76px;gap:6px}
+  .hh-visual{order:1}
+  .iris-wrap{width:min(88vw,460px)}
+  .hh-copy{order:2;text-align:center;padding-inline-start:0}
+  .hh-title{font-size:clamp(68px,19vw,104px)}
+  .hh-sub{justify-content:center}
+  .hh-sub::after{display:none}
+  .hh-desc{margin-inline:auto}
+  .hh-search{margin-inline:auto}
+  .hh-ctas{justify-content:center}
+  .hh-cta{padding:15px 26px;font-size:17.5px}
+  .hh-stats{justify-content:center}
+  .hh-progress{margin-inline:auto;text-align:start}
+  .hh-label{padding:5px 11px 6px;border-radius:10px}
+  .hh-label b{font-size:13.5px}
+  .hh-label small{font-size:10px}
+  .lbl-neuro{display:none}
+  .lbl-angle{left:17%}
+  .lbl-lens{left:83%}
+  .lbl-cornea{left:76%}
+  .lbl-retina{left:73%}
+  .chapters-home{padding:48px 16px 4px}
+  .chapter-cards{grid-template-columns:1fr 1fr;gap:14px}
+  .chapter-card{min-height:240px;padding:24px 18px 18px}
+  .chapter-card .ch-ico{width:60px;height:60px}
+  .chapter-card .ch-ico svg{width:34px;height:34px}
+}
+@media (max-width:520px){
+  .chapter-cards{grid-template-columns:1fr}
+  .chapter-card{min-height:0}
+  .hh-stats span+span{margin-inline-start:14px;padding-inline-start:14px}
+  .hh-progress{flex-direction:row;padding:16px 18px;gap:16px}
+  .hh-ring{width:76px;height:76px}
+  .hh-ring b{font-size:22px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .hh-anim{opacity:1;animation:none}
+  .hh-stars i,.iris-glow,.iris-img,.iris-flare,.iris-rings .ring-a,.iris-rings .ring-b,
+  .hh-label .pin::after{animation:none}
+  .hh-visual,.hh-copy{transform:none}
+}

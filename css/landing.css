@@ -1,0 +1,198 @@
+/* דף נחיתה כללי לרפואה: גיבור אנטומי קולנועי וכרטיסי קורסים זוהרים. */
+
+/* ===== גיבור הנחיתה ===== */
+.landing-hero{min-height:calc(100svh - 65px);align-items:stretch;
+  background:#020b09;border-bottom:1px solid rgba(230,179,77,.45)}
+.landing-hero::before,.landing-hero::after{z-index:1}
+.landing-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:center;transform:scaleX(-1) scale(1.04);
+  animation:landing-drift 22s ease-in-out infinite alternate}
+@keyframes landing-drift{
+  from{transform:scaleX(-1) scale(1.04) translate(0,0)}
+  to{transform:scaleX(-1) scale(1.1) translate(1.6%,-1.2%)}}
+.landing-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(to left,rgba(2,11,9,.96) 0%,rgba(2,11,9,.88) 34%,rgba(2,11,9,.38) 58%,rgba(2,11,9,.08) 78%),
+    linear-gradient(to top,rgba(2,11,9,.92) 0%,transparent 30%),
+    linear-gradient(to bottom,rgba(2,11,9,.55) 0%,transparent 22%)}
+.landing-hero .hh-stars{z-index:1}
+.landing-hero .hero-ghost{z-index:1}
+.landing-inner{position:relative;z-index:3;width:100%;max-width:1400px;margin:0 auto;
+  padding:56px 28px 96px;display:flex;align-items:center}
+.landing-copy{max-width:680px;
+  transform:translate(calc(var(--px,0)*9px),calc(var(--py,0)*7px));
+  transition:transform .3s ease-out}
+.landing-copy .hh-title{font-size:clamp(84px,10.5vw,168px)}
+.landing-copy .hh-progress{margin-top:26px}
+
+/* תוויות צפות על הקולאז' האנטומי (התמונה מראה, האשכול בצד שמאל) */
+.land-label{position:absolute;z-index:4;transform:translate(-50%,-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  padding:7px 16px 8px;border-radius:12px;text-align:center;text-decoration:none;
+  color:#f5efe0;background:rgba(3,20,17,.74);border:1px solid rgba(140,240,222,.5);
+  box-shadow:0 10px 26px rgba(0,0,0,.55),0 0 18px rgba(47,211,189,.18);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  transition:transform .25s cubic-bezier(.2,.7,.2,1),border-color .25s,box-shadow .25s,background .25s}
+.land-label b{font-size:16px;font-weight:800;line-height:1.2;white-space:nowrap}
+.land-label small{font-size:11.5px;letter-spacing:.05em;color:#a9d8cd;line-height:1.25;white-space:nowrap}
+.land-label .pin{position:absolute;left:50%;bottom:-26px;width:11px;height:11px;
+  margin-inline-start:-5.5px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 0 3px rgba(230,179,77,.28),0 0 14px rgba(230,179,77,.9)}
+.land-label .pin::after{content:"";position:absolute;inset:-8px;border-radius:50%;
+  border:1.5px solid rgba(230,179,77,.65);animation:pulse 2.6s ease-out infinite}
+.land-label .pin::before{content:"";position:absolute;left:50%;bottom:100%;
+  width:1.5px;height:16px;background:linear-gradient(to top,rgba(230,179,77,.9),rgba(230,179,77,.15))}
+a.land-label:hover,a.land-label:focus-visible{transform:translate(-50%,-50%) scale(1.13);
+  border-color:var(--gold);background:rgba(6,34,28,.94);outline:none;
+  box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(230,179,77,.45);z-index:6}
+.land-label.soon{opacity:.82;border-color:rgba(245,239,224,.32)}
+.lbl-land-eye{left:37%;top:24%}
+.lbl-land-brain{left:17%;top:13%}
+.lbl-land-ear{left:6.5%;top:38%}
+
+/* חזרה מהקורס לנחיתה */
+.back-landing{position:absolute;z-index:5;top:22px;inset-inline-start:24px;
+  display:inline-flex;align-items:center;gap:8px;padding:9px 20px;border-radius:999px;
+  color:#f5efe0;text-decoration:none;font-weight:800;font-size:15px;
+  border:1.5px solid rgba(140,240,222,.45);background:rgba(3,18,15,.66);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+  transition:transform .25s,border-color .25s,color .25s}
+.back-landing:hover,.back-landing:focus-visible{transform:translateY(-2px);
+  border-color:var(--gold);color:#f4d488;outline:none}
+
+/* פירורי לחם בעמוד הפרקים */
+.crumb-nav{max-width:1320px;margin:0 auto;padding:20px 24px 0;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-weight:700;font-size:15px;color:var(--muted)}
+.crumb-nav a{color:var(--accent);text-decoration:none}
+.crumb-nav a:hover{text-decoration:underline}
+.crumb-nav [aria-current]{color:var(--ink)}
+.topic-band .crumb a{color:#8fe8d8;text-decoration:none}
+.topic-band .crumb a:hover{color:#f4d488;text-decoration:underline}
+.side-home{display:block}
+
+/* ===== כרטיסי קורסים ===== */
+.courses-home{max-width:1400px;margin:0 auto;padding:64px 28px 40px}
+.landing-note{margin:0 0 26px;padding:16px 22px;border-radius:14px;font-weight:700;
+  color:var(--warn-ink);background:var(--warn-bg);border:1.5px solid var(--warn-line)}
+.course-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.course-card{position:relative;overflow:hidden;display:flex;flex-direction:column;
+  min-height:300px;padding:30px 24px 22px;border-radius:18px;color:var(--ink);
+  background:
+    radial-gradient(320px 200px at 50% -12%,color-mix(in srgb,var(--gc) 24%,transparent),transparent 68%),
+    linear-gradient(175deg,var(--surface2),var(--surface));
+  border:1.5px solid color-mix(in srgb,var(--gc) 52%,var(--line));
+  box-shadow:0 26px 50px -26px rgba(0,0,0,.75),
+    0 0 26px -8px color-mix(in srgb,var(--gc) 50%,transparent);
+  transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s,border-color .32s;
+  transform-style:preserve-3d;will-change:transform}
+.course-card::after{content:"";position:absolute;inset-inline:0;bottom:0;height:5px;
+  background:linear-gradient(90deg,transparent,var(--gc),transparent);opacity:.85}
+.course-card:hover{border-color:var(--gc);
+  box-shadow:0 36px 64px -26px rgba(0,0,0,.85),
+    0 0 46px -6px color-mix(in srgb,var(--gc) 72%,transparent)}
+.course-card .cc-num{position:absolute;top:10px;inset-inline-end:16px;z-index:2;
+  font-family:"Secular One",serif;font-size:52px;line-height:1;color:transparent;
+  -webkit-text-stroke:1.6px color-mix(in srgb,var(--gc) 55%,transparent)}
+.course-card .cc-ico{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+  color:var(--gc);border:1.5px solid color-mix(in srgb,var(--gc) 65%,transparent);
+  background:color-mix(in srgb,var(--gc) 10%,transparent);
+  box-shadow:0 0 26px -4px color-mix(in srgb,var(--gc) 70%,transparent);
+  transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.course-card:hover .cc-ico{transform:scale(1.1) rotate(-4deg)}
+.course-card .cc-ico svg{width:42px;height:42px}
+.course-card h4{font-family:"Frank Ruhl Libre",serif;font-weight:900;
+  font-size:clamp(22px,2vw,28px);line-height:1.25;margin:20px 0 8px}
+.course-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+.course-card .cc-foot{margin-top:auto;padding-top:20px;display:flex;align-items:center;gap:12px}
+.cc-soon{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;
+  font-weight:800;font-size:14px;color:var(--gc);
+  border:1.5px dashed color-mix(in srgb,var(--gc) 65%,transparent);
+  background:color-mix(in srgb,var(--gc) 10%,transparent)}
+.cc-soon::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gc);
+  box-shadow:0 0 10px var(--gc);animation:hh-twinkle 2.8s ease-in-out infinite}
+.cc-sem{margin-inline-start:auto;color:var(--muted);font-size:13.5px;font-weight:700}
+.course-card.soon .cc-ico,.course-card.soon h4{opacity:.88}
+
+/* הקורס הפעיל: כרטיס רחב עם קשתית */
+.course-card.active{grid-column:span 2;padding:0;text-decoration:none;min-height:320px}
+.course-card.active .cc-visual{position:absolute;inset-inline-end:0;top:0;bottom:0;
+  width:46%;overflow:hidden;pointer-events:none}
+.course-card.active .cc-visual img{width:100%;height:100%;object-fit:cover;
+  transform:scale(1.12);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.course-card.active:hover .cc-visual img{transform:scale(1.22) rotate(2deg)}
+.course-card.active .cc-visual::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(to left,transparent 30%,var(--surface) 96%),
+    linear-gradient(to top,rgba(2,11,9,.45),transparent 45%)}
+html[data-theme="light"] .course-card.active .cc-visual::after{
+  background:linear-gradient(to left,transparent 30%,var(--surface) 96%),
+    linear-gradient(to top,rgba(22,32,28,.25),transparent 45%)}
+.course-card.active .cc-body{position:relative;z-index:2;display:flex;flex-direction:column;
+  width:62%;min-height:320px;padding:30px 26px 24px}
+.cc-live{position:absolute;top:34px;inset-inline-start:122px;display:inline-flex;
+  align-items:center;gap:8px;padding:6px 16px;border-radius:999px;font-weight:800;
+  font-size:14px;color:#03211c;background:linear-gradient(92deg,#2fd3bd,#8fe8d8);
+  box-shadow:0 8px 22px -6px rgba(47,211,189,.8)}
+.cc-live::before{content:"";width:8px;height:8px;border-radius:50%;background:#03211c;
+  animation:hh-twinkle 1.8s ease-in-out infinite}
+.course-card.active h4{font-size:clamp(34px,3.4vw,48px);margin-top:18px}
+.course-card.active p{max-width:38ch}
+.cc-meta{display:flex;gap:0;flex-wrap:wrap;margin-top:18px;color:var(--muted);
+  font-size:14.5px;font-weight:600}
+.cc-meta span{display:inline-flex;align-items:center;gap:7px}
+.cc-meta span+span{border-inline-start:1px solid var(--line);
+  margin-inline-start:16px;padding-inline-start:16px}
+.cc-meta b{color:var(--ink);font-size:17px}
+.cc-bar{height:7px;border-radius:99px;margin-top:16px;overflow:hidden;max-width:340px;
+  background:color-mix(in srgb,var(--gc) 18%,transparent)}
+.cc-bar i{display:block;height:100%;border-radius:99px;background:var(--gc);
+  box-shadow:0 0 12px color-mix(in srgb,var(--gc) 80%,transparent);
+  transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.cc-go{margin-top:auto;padding-top:18px;font-weight:900;font-size:18px;color:var(--gc)}
+.courses-home .practice-cta{margin-top:26px}
+
+/* ===== מובייל ===== */
+@media (max-width:1180px){
+  .course-cards{grid-template-columns:repeat(3,1fr)}
+  .course-card.active{grid-column:span 3}
+}
+@media (max-width:900px){
+  .landing-hero{min-height:0}
+  .landing-bg{object-position:32% center}
+  .landing-shade{background:
+    linear-gradient(to top,rgba(2,11,9,.97) 0%,rgba(2,11,9,.86) 42%,rgba(2,11,9,.25) 72%,rgba(2,11,9,.35) 100%)}
+  .landing-inner{padding:300px 18px 84px}
+  .landing-copy{max-width:none;text-align:center;margin-inline:auto}
+  .landing-copy .hh-title{font-size:clamp(72px,20vw,110px)}
+  .landing-copy .hh-sub{justify-content:center}
+  .landing-copy .hh-sub::after{display:none}
+  .landing-copy .hh-desc{margin-inline:auto}
+  .landing-copy .hh-ctas{justify-content:center}
+  .landing-copy .hh-stats{justify-content:center}
+  .landing-copy .hh-progress{margin-inline:auto;text-align:start}
+  .land-label{display:none}
+  .back-landing{top:16px;inset-inline-start:16px;padding:8px 16px;font-size:14px}
+  .courses-home{padding:48px 16px 30px}
+  .course-cards{grid-template-columns:1fr 1fr;gap:14px}
+  .course-card{min-height:250px;padding:24px 18px 18px}
+  .course-card .cc-ico{width:60px;height:60px}
+  .course-card .cc-ico svg{width:34px;height:34px}
+  .course-card.active{grid-column:span 2;min-height:0}
+  .course-card.active .cc-visual{width:100%;height:190px;bottom:auto}
+  .course-card.active .cc-visual::after{
+    background:linear-gradient(to bottom,transparent 25%,var(--surface) 97%)}
+  .course-card.active .cc-body{width:100%;min-height:0;padding:150px 22px 22px}
+  .cc-live{top:168px;inset-inline-start:104px}
+  .crumb-nav{padding:16px 16px 0}
+}
+@media (max-width:560px){
+  .course-cards{grid-template-columns:1fr}
+  .course-card{min-height:0}
+  .course-card.active{grid-column:span 1}
+  .landing-inner{padding-top:250px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .landing-bg,.cc-soon::before,.cc-live::before,.land-label .pin::after{animation:none}
+  .landing-copy{transform:none}
+}

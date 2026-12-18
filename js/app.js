@@ -5,6 +5,7 @@
   var DONE_KEY = "tau-study-done";
   var THEME_KEY = "tau-study-theme-v2"; /* גרסה חדשה: כהה כברירת מחדל */
   var FONT_KEY = "tau-study-font";
+  var HERO = window.HERO_IMAGES || {}; /* תמונות גיבור כ־data URI, ראו data/assets.js */
 
   /* פרקים: צבע בהיר לכהה, עמוק לבהיר, ורקע פס כותרת */
   var GROUPS = [
@@ -136,11 +137,11 @@
   function initHeroPointer() {
     var hero = document.querySelector(".hero");
     var pupil = document.getElementById("pupil");
-    if (!hero || !pupil) return;
+    if (!hero) return;
     var tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
     function step() {
       cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-      pupil.setAttribute("transform", "translate(" + (cx * 30) + "," + (cy * 24) + ")");
+      if (pupil) pupil.setAttribute("transform", "translate(" + (cx * 30) + "," + (cy * 24) + ")");
       hero.style.setProperty("--px", cx.toFixed(3));
       hero.style.setProperty("--py", cy.toFixed(3));
       if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(step);
@@ -179,30 +180,314 @@
       "</div><div class='scroll-cue'>גללו לפרקים</div></section>";
   }
 
-  function renderHome() {
+  /* אייקוני פרקים למסך הבית */
+  var CHAPTER_ICONS = [
+    "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M4 32C12 17 21 11 32 11s20 6 28 21c-8 15-17 21-28 21S12 47 4 32Z'/><circle cx='32' cy='32' r='11'/><circle cx='32' cy='32' r='4' fill='currentColor' stroke='none'/></svg>",
+    "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M32 8 56 20 32 32 8 20Z'/><path d='M8 32 32 44 56 32'/><path d='M8 44 32 56 56 44'/></svg>",
+    "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><circle cx='32' cy='32' r='22'/><path d='M32 32C26 24 20 20 13 19M32 32c6-8 12-12 19-13M32 32c-7 7-13 10-19 11M32 32c7 7 13 10 19 11'/><circle cx='32' cy='32' r='4.5' fill='currentColor' stroke='none'/></svg>",
+    "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M8 40Q32 8 56 40'/><path d='M16 31l-5-9M26 24l-3-10M37 23l2-10M47 29l6-8'/><circle cx='32' cy='44' r='9'/><circle cx='32' cy='44' r='3.4' fill='currentColor' stroke='none'/></svg>",
+    "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M32 9 57 53H7Z'/><path d='M32 26v13'/><circle cx='32' cy='46' r='2.2' fill='currentColor' stroke='none'/></svg>"
+  ];
+
+  function starsHtml() {
+    var out = "<div class='hh-stars' aria-hidden='true'>";
+    for (var i = 0; i < 46; i++) {
+      var x = (i * 37.7 + 11) % 100, y = (i * 23.3 + 7) % 100;
+      var sz = 1.6 + (i % 3) * 1.1;
+      out += "<i style='left:" + x.toFixed(1) + "%;top:" + y.toFixed(1) +
+        "%;width:" + sz + "px;height:" + sz + "px;animation-delay:" +
+        ((i % 9) * 0.42).toFixed(2) + "s'></i>";
+    }
+    return out + "</div>";
+  }
+
+  function irisHeroHtml(c) {
+    var labels = [
+      ["lbl-cornea", "קרנית", "Cornea", "cornea"],
+      ["lbl-lens", "עדשה", "Lens", "cataract"],
+      ["lbl-retina", "רשתית", "Retina", "retina"],
+      ["lbl-angle", "זווית הניקוז", "Angle", "glaucoma"],
+      ["lbl-neuro", "עצב הראייה", "Optic nerve", "neuro"]
+    ];
+    var byId = {};
+    c.topics.forEach(function (t) { byId[t.id] = t; });
+    var lbl = labels.filter(function (l) { return byId[l[3]]; }).map(function (l) {
+      return "<a class='hh-label " + l[0] + "' href='?course=" + c.id + "&topic=" + l[3] +
+        "' aria-label='" + l[1] + ": מעבר לנושא " + esc(byId[l[3]].title) + "'>" +
+        "<span class='leader' aria-hidden='true'></span><span class='pin' aria-hidden='true'></span>" +
+        "<b>" + l[1] + "</b><small>" + l[2] + "</small></a>";
+    }).join("");
+    var ticks = "";
+    for (var i = 0; i < 72; i++) {
+      var a = (i / 72) * Math.PI * 2, long = i % 6 === 0;
+      var r1 = long ? 238 : 247;
+      ticks += "<line x1='" + (260 + Math.cos(a) * r1) + "' y1='" + (260 + Math.sin(a) * r1) +
+        "' x2='" + (260 + Math.cos(a) * 254) + "' y2='" + (260 + Math.sin(a) * 254) +
+        "' stroke='rgba(245,239,224," + (long ? ".75" : ".38") + ")' stroke-width='" +
+        (long ? 2.4 : 1.4) + "'/>";
+    }
+    return "<div class='hh-visual hh-anim' style='--d:120ms'><div class='iris-wrap'>" +
+      "<div class='iris-glow' aria-hidden='true'></div>" +
+      "<img class='iris-img' src='" + HERO.iris + "' " +
+      "srcset='" + HERO.irisSmall + " 640w, " + HERO.iris + " 1024w' " +
+      "sizes='(max-width:900px) 88vw, 660px' alt='קשתית עין מוארת בטיל וזהב' fetchpriority='high'>" +
+      "<div class='iris-shade' aria-hidden='true'></div>" +
+      "<div class='iris-flare' aria-hidden='true'></div>" +
+      "<svg class='iris-rings' viewBox='0 0 520 520' aria-hidden='true'>" +
+      "<g class='ring-a'>" + ticks + "</g>" +
+      "<circle class='ring-b' cx='260' cy='260' r='228' fill='none' " +
+      "stroke='rgba(230,179,77,.55)' stroke-width='2' stroke-dasharray='3 14'/>" +
+      "</svg>" + lbl + "</div></div>";
+  }
+
+  function chapterCardsHtml(c) {
+    var done = loadDone();
+    var cards = GROUPS.map(function (g, gi) {
+      var ts = c.topics.filter(function (t) { return g.topics.indexOf(t.id) !== -1; });
+      if (!ts.length) return "";
+      var dn = ts.filter(function (t) { return done[c.id + "/" + t.id]; }).length;
+      var pct = Math.round(dn / ts.length * 100);
+      var names = ts.map(function (t) { return t.title; }).join(" · ");
+      return "<a class='chapter-card reveal' style='" + gStyle(g) + ";--d:" + (gi * 110) +
+        "ms' href='?course=" + c.id + "&chapters=1#chapter-" + (gi + 1) + "'>" +
+        "<span class='ch-num' aria-hidden='true'>" + pad(gi + 1) + "</span>" +
+        "<span class='ch-ico' aria-hidden='true'>" + CHAPTER_ICONS[gi % CHAPTER_ICONS.length] + "</span>" +
+        "<h4>" + esc(g.name) + "</h4><p>" + esc(names) + "</p>" +
+        "<span class='ch-foot'><span class='ch-meta'><span>" + ts.length + " נושאים</span>" +
+        "<span aria-hidden='true'>·</span><span>" + dn + "/" + ts.length + " נלמדו</span>" +
+        "<span class='ch-go' aria-hidden='true'>←</span></span>" +
+        "<span class='ch-bar'><i style='width:" + pct + "%'></i></span></span></a>";
+    }).join("");
+    return "<section class='chapters-home'><div class='chapters-head reveal'>" +
+      "<div><small>חמישה פרקים · ארבעה עשר נושאים</small><h3>הפרקים</h3></div>" +
+      "<p>כל פרק בצבע שלו, עם ההתקדמות שלכם בתוכו. לחיצה קופצת ישר לפרק בקורס.</p></div>" +
+      "<div class='chapter-cards'>" + cards + "</div></section>";
+  }
+
+  /* ===== דף נחיתה כללי: בחירת קורס ===== */
+  var COURSE_ICONS = {
+    ophthalmology: "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M4 32C12 17 21 11 32 11s20 6 28 21c-8 15-17 21-28 21S12 47 4 32Z'/><circle cx='32' cy='32' r='11'/><circle cx='32' cy='32' r='4' fill='currentColor' stroke='none'/></svg>",
+    psychiatry: "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M22 56V44c-6-4-10-11-10-19C12 13 21 5 32 5s20 8 20 20c0 6-2 10-5 14l3 9h-9l-2 8'/><path d='M32 38s-7-4.6-7-10a4.2 4.2 0 0 1 7-3.2A4.2 4.2 0 0 1 39 28c0 5.4-7 10-7 10Z'/></svg>",
+    neurology: "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M24 10a10 10 0 0 1 9 6 10 10 0 0 1 13 8 10 10 0 0 1-2 14 11 11 0 0 1-11 12 10 10 0 0 1-9-5 10 10 0 0 1-13-9 10 10 0 0 1 3-13A10 10 0 0 1 24 10Z'/><path d='M33 16v34M22 26c4 1 6 4 6 8M44 28c-4 0-7 3-8 7'/><circle cx='22' cy='26' r='2.4' fill='currentColor' stroke='none'/><circle cx='44' cy='28' r='2.4' fill='currentColor' stroke='none'/></svg>",
+    ent: "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round'><path d='M44 14a17 17 0 1 0 6 32c-4 3-6 6-11 6a8 8 0 0 1-8-8'/><path d='M42 24a8 8 0 1 0 3 15c-2 2-4 3-6 2'/><path d='M14 22v20M8 28v8'/></svg>",
+    rehabilitation: "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='36' cy='9' r='5'/><path d='M34 16 27 30l9 8 2 16M27 30l-9 6M36 38l11 5 3 11M34 20l11 6 9-2'/></svg>",
+    professionalism: "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M32 6 52 13v17c0 14-8 23-20 28C20 53 12 44 12 30V13Z'/><path d='m22 32 7 7 13-15'/></svg>",
+    "breaking-bad-news": "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M10 12h44v30H30l-12 10v-10h-8Z'/><path d='M32 34s-8-5.2-8-11a4.8 4.8 0 0 1 8-3.6A4.8 4.8 0 0 1 40 23c0 5.8-8 11-8 11Z'/></svg>",
+    urology: "<svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M32 6s16 18 16 32a16 16 0 1 1-32 0C16 24 32 6 32 6Z'/><path d='M25 40a7 7 0 0 0 7 7'/></svg>"
+  };
+  var COURSE_CATALOG = [
+    { id: "ophthalmology", title: "רפואת עיניים", color: "#2fd3bd", deep: "#0b5d58",
+      desc: "קרנית, עדשה, רשתית ועצב הראייה. סיכומים, איורים מונפשים ותרגול שחזורים." },
+    { id: "psychiatry", title: "פסיכיאטריה", color: "#f06ba8", deep: "#a12c62",
+      desc: "הפרעות מצב רוח, פסיכוזה, חרדה וטיפול תרופתי, מהאבחנה ועד המעקב." },
+    { id: "neurology", title: "נוירולוגיה", color: "#57a8ff", deep: "#1663a6",
+      desc: "שבץ, אפילפסיה, תנועה ומחלות נוירומוסקולריות, עם מיקום הנגע במרכז." },
+    { id: "ent", title: "אף אוזן וגרון", color: "#e6b34d", deep: "#7d520d",
+      desc: "אוזן, אף, סינוסים וגרון: דלקות, שמיעה, סחרחורת וגידולי ראש־צוואר." },
+    { id: "rehabilitation", title: "שיקום", color: "#4ade80", deep: "#177245",
+      desc: "שיקום נוירולוגי ואורתופדי, תפקוד, ניידות וחזרה לחיי היומיום." },
+    { id: "professionalism", title: "מקצוענות ברפואה", color: "#f0c987", deep: "#8a5a10",
+      desc: "אתיקה, תקשורת, עבודת צוות ואחריות מקצועית ביום־יום הקליני." },
+    { id: "breaking-bad-news", title: "בשורה מרה", color: "#ff8a5c", deep: "#a8431c",
+      desc: "איך מוסרים בשורה קשה: הכנה, שיחה, תגובות ומעקב אחרי המטופל." },
+    { id: "urology", title: "אורולוגיה", color: "#38c8d8", deep: "#0e6d7a",
+      desc: "ערמונית, אבנים, גידולי מערכת השתן ומצבי חירום אורולוגיים." }
+  ];
+
+  function renderLanding() {
     side.style.display = "none";
     layout.classList.add("home");
-    var totalTopics = courses.reduce(function (s, c) { return s + c.topics.length; }, 0);
-    var totalQ = courses.reduce(function (s, c) {
-      return s + c.topics.reduce(function (a, t) { return a + (t.questions ? t.questions.length : 0); }, 0);
-    }, 0);
-    var html = heroHtml("אתר לימודים · רפואה · אוניברסיטת תל אביב",
-      "ללמוד רפואה, נושא אחרי נושא",
-      "סיכומים מרוכזים מהחוברת והסילבוס, עם נקודות מפתח, טבלאות השוואה, דגלים אדומים ושאלות חזרה. מסמנים מה שנלמד ורואים את ההתקדמות.",
-      [[courses.length, "קורסים"], [totalTopics, "נושאים"], [totalQ, "שאלות חזרה"]], null, "רפואה");
-    html += "<div class='course-body'><div class='toolbar'><h3>הקורסים שלי</h3></div>";
-    courses.forEach(function (c) {
-      var p = progressOf(c);
-      html += "<a class='course-feature reveal' href='?course=" + c.id + "'>" +
-        "<div class='cf-main'><small>קלרקשיפ · סמסטר א׳</small><h3>" + esc(c.title) + "</h3>" +
-        "<p>" + esc(c.description) + "</p></div>" +
-        "<div class='cf-side'><b>" + p.pct + "%</b><span>נלמדו " + p.done + " מתוך " +
-        p.total + " נושאים</span><div class='bar'><i style='width:" + p.pct + "%'></i></div></div></a>";
-    });
-    courses.forEach(function (c) { html += practiceCta(c); });
-    html += "</div>";
+    document.title = "אתר לימודים | רפואה, אוניברסיטת תל אביב";
+    var byId = {};
+    courses.forEach(function (c) { byId[c.id] = c; });
+    var active = COURSE_CATALOG.filter(function (c) { return byId[c.id]; });
+    var eye = byId.ophthalmology;
+    var p = eye ? progressOf(eye) : { done: 0, total: 0, pct: 0 };
+    var done = loadDone();
+    var nextTopic = eye ? eye.topics.filter(function (t) {
+      return !done[eye.id + "/" + t.id]; })[0] : null;
+    var qCount = (window.QUESTIONS || []).length;
+    var topicCount = courses.reduce(function (a, c) { return a + c.topics.length; }, 0);
+    var circ = 2 * Math.PI * 40;
+
+    var labels =
+      (eye ? "<a class='land-label lbl-land-eye' href='?course=ophthalmology'>" +
+        "<span class='pin' aria-hidden='true'></span><b>רפואת עיניים</b><small>הקורס הפעיל</small></a>" : "") +
+      "<span class='land-label soon lbl-land-brain' aria-hidden='true'>" +
+      "<span class='pin'></span><b>נוירולוגיה</b><small>בקרוב</small></span>" +
+      "<span class='land-label soon lbl-land-ear' aria-hidden='true'>" +
+      "<span class='pin'></span><b>אף אוזן וגרון</b><small>בקרוב</small></span>";
+
+    var html = "<section class='hero landing-hero'>" +
+      "<img class='landing-bg' src='" + HERO.medicine + "' " +
+      "srcset='" + HERO.medicineSmall + " 900w, " + HERO.medicine + " 1600w' " +
+      "sizes='100vw' alt='' fetchpriority='high'>" +
+      "<div class='landing-shade' aria-hidden='true'></div>" + starsHtml() +
+      "<div class='hero-ghost' aria-hidden='true'>רפואה</div>" + labels +
+      "<div class='landing-inner'><div class='landing-copy'>" +
+      "<span class='hh-kicker hh-anim' style='--d:0ms'>" +
+      "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M2 12h4l3-8 4 16 3-8h6'/></svg>" +
+      "אוניברסיטת תל אביב · שנה ד׳ · סמסטר א׳</span>" +
+      "<h2 class='hh-title hh-anim' style='--d:90ms'>לימודי<span class='line2'>רפואה</span></h2>" +
+      "<p class='hh-sub hh-anim' style='--d:200ms'>סיכומים, איורים מונפשים ותרגול שחזורים</p>" +
+      "<p class='hh-desc hh-anim' style='--d:290ms'>כל קורסי הסמסטר במקום אחד, בנויים ללמידה " +
+      "מהירה לפני המבחן: חומר מסודר לפי נושא, המחשות שזזות, ושאלות אמיתיות ממועדים קודמים.</p>" +
+      "<div class='hh-ctas hh-anim' style='--d:380ms'>" +
+      (eye ? "<a class='hh-cta main' href='?course=ophthalmology'>" +
+        "<span class='target'><svg viewBox='0 0 64 64' fill='none' stroke='currentColor' stroke-width='3.4' stroke-linecap='round' aria-hidden='true'><path d='M4 32C12 17 21 11 32 11s20 6 28 21c-8 15-17 21-28 21S12 47 4 32Z'/><circle cx='32' cy='32' r='10'/></svg></span>" +
+        (p.done ? "להמשך רפואת עיניים" : "להתחיל ברפואת עיניים") + "</a>" : "") +
+      "<a class='hh-cta ghost' href='#courses'>לכל הקורסים ↙</a></div>" +
+      "<div class='hh-stats hh-anim' style='--d:470ms'>" +
+      "<span><b>" + COURSE_CATALOG.length + "</b> קורסים בסמסטר</span>" +
+      "<span><b>" + active.length + "</b> פעיל עכשיו</span>" +
+      "<span><b>" + topicCount + "</b> סיכומי נושא</span>" +
+      "<span><b>" + qCount + "</b> שאלות שחזור</span></div>" +
+      (eye ? "<div class='hh-progress hh-anim' style='--d:560ms'>" +
+        "<div class='hh-ring'><svg width='92' height='92' viewBox='0 0 92 92' aria-hidden='true'>" +
+        "<defs><linearGradient id='hh-ring-grad' x1='0' y1='0' x2='1' y2='1'>" +
+        "<stop offset='0%' stop-color='#2fd3bd'/><stop offset='100%' stop-color='#e6b34d'/></linearGradient></defs>" +
+        "<circle class='ring-bg' cx='46' cy='46' r='40' fill='none' stroke-width='8'/>" +
+        "<circle class='ring-fg' cx='46' cy='46' r='40' fill='none' stroke-width='8' " +
+        "stroke-dasharray='" + circ + "' stroke-dashoffset='" + (circ * (1 - p.pct / 100)) + "'/></svg>" +
+        "<b>" + p.pct + "%</b></div><div><h3>רפואת עיניים</h3>" +
+        (nextTopic
+          ? "<p>נלמדו " + p.done + " מתוך " + p.total + " נושאים. הבא בתור: " +
+            esc(nextTopic.title) + "<br><a href='?course=ophthalmology&topic=" + nextTopic.id +
+            "'>להמשך למידה ←</a></p>"
+          : "<p>כל הנושאים נלמדו. זמן לחדד בתרגול.<br>" +
+            "<a href='?course=ophthalmology&practice=1'>לתרגול שחזורים ←</a></p>") +
+        "</div></div>" : "") +
+      "</div></div>" +
+      "<div class='scroll-cue'>גללו לקורסים</div></section>";
+
+    var cards = COURSE_CATALOG.map(function (meta, i) {
+      var c = byId[meta.id];
+      var style = "--g:" + meta.color + ";--gd:" + meta.deep + ";--d:" + (i * 80) + "ms";
+      var icon = "<span class='cc-ico' aria-hidden='true'>" + COURSE_ICONS[meta.id] + "</span>";
+      if (!c) {
+        return "<article class='course-card soon reveal' style='" + style +
+          "' aria-label='" + esc(meta.title) + ", בקרוב'>" +
+          "<span class='cc-num' aria-hidden='true'>" + pad(i + 1) + "</span>" + icon +
+          "<h4>" + esc(meta.title) + "</h4><p>" + esc(meta.desc) + "</p>" +
+          "<span class='cc-foot'><span class='cc-soon'>בקרוב</span>" +
+          "<span class='cc-sem'>סמסטר א׳</span></span></article>";
+      }
+      var cp = progressOf(c);
+      var cq = (window.QUESTIONS || []).filter(function (q) { return q.course === c.id; }).length;
+      return "<a class='course-card active reveal' style='" + style +
+        "' href='?course=" + c.id + "' aria-label='כניסה לקורס " + esc(meta.title) + "'>" +
+        "<span class='cc-visual' aria-hidden='true'>" +
+        "<img src='" + HERO.irisSmall + "' alt='' loading='lazy'></span>" +
+        "<span class='cc-body'><span class='cc-num' aria-hidden='true'>" + pad(i + 1) + "</span>" +
+        icon + "<span class='cc-live'>פעיל עכשיו</span>" +
+        "<h4>" + esc(meta.title) + "</h4><p>" + esc(meta.desc) + "</p>" +
+        "<span class='cc-meta'><span><b>" + c.topics.length + "</b> נושאים</span>" +
+        "<span><b>" + cq + "</b> שאלות שחזור</span>" +
+        "<span><b>" + cp.pct + "%</b> נלמד</span></span>" +
+        "<span class='cc-bar'><i style='width:" + cp.pct + "%'></i></span>" +
+        "<span class='cc-go'>כניסה לקורס ←</span></span></a>";
+    }).join("");
+
+    html += "<section class='courses-home' id='courses'>" +
+      "<div class='chapters-head reveal'><div><small>שנה ד׳ · סמסטר א׳</small>" +
+      "<h3>בחרו קורס</h3></div>" +
+      "<p>רפואת עיניים כבר פתוחה עם כל החומר. שאר הקורסים ייפתחו באותו מבנה, " +
+      "סיכומים לפי נושא, איורים ותרגול.</p></div>" +
+      "<div class='course-cards'>" + cards + "</div>" +
+      (eye ? practiceCta(eye) : "") + "</section>";
     main.innerHTML = html;
     initHeroPointer(); initReveal();
+  }
+
+  function renderCourseHome(c) {
+    side.style.display = "none";
+    layout.classList.add("home");
+    document.title = c.title + " | אתר לימודים";
+    var p = progressOf(c);
+    var done = loadDone();
+    var nextTopic = c.topics.filter(function (t) { return !done[c.id + "/" + t.id]; })[0];
+    var qCount = (window.QUESTIONS || []).filter(function (q) { return q.course === c.id; }).length;
+    var artCount = Object.keys(window.TOPIC_ART || {}).length;
+    var circ = 2 * Math.PI * 40;
+    var continueHtml = nextTopic
+      ? "<p>הנושא הבא: " + esc(nextTopic.title) + "<br><a href='?course=" + c.id +
+        "&topic=" + nextTopic.id + "'>" + (p.done ? "להמשך למידה" : "להתחיל ללמוד") + " ←</a></p>"
+      : "<p>כל הנושאים נלמדו. זמן לחדד בתרגול.<br><a href='?course=" + c.id +
+        "&practice=1'>לתרגול שחזורים ←</a></p>";
+
+    var html = "<section class='hero home-hero'>" + starsHtml() +
+      "<a class='back-landing hh-anim' style='--d:0ms' href='./'>→ כל הקורסים</a>" +
+      "<div class='hero-ghost' aria-hidden='true'>עיניים</div>" +
+      "<div class='hh-grid'>" + irisHeroHtml(c) +
+      "<div class='hh-copy'>" +
+      "<span class='hh-kicker hh-anim' style='--d:0ms'>" +
+      "<svg viewBox='0 0 64 40' aria-hidden='true'><path d='M3 20C12 7 22 2 32 2s20 5 29 18c-9 13-19 18-29 18S12 33 3 20Z' fill='none' stroke='currentColor' stroke-width='3'/><circle cx='32' cy='20' r='10' fill='none' stroke='currentColor' stroke-width='3'/><circle cx='32' cy='20' r='4.5' fill='currentColor'/></svg>" +
+      "אתר הלמידה לסטודנטים לרפואה</span>" +
+      "<h2 class='hh-title hh-anim' style='--d:90ms'>רפואת<span class='line2'>עיניים</span></h2>" +
+      "<p class='hh-sub hh-anim' style='--d:200ms'>סיכומים, איורים מונפשים ותרגול שחזורים</p>" +
+      "<p class='hh-desc hh-anim' style='--d:290ms'>כל החומר למבחן במקום אחד, מסודר לפי מבנה העין " +
+      "וממוקד קלינית. לוחצים על חלק בקשתית, קופצים לסיכום שלו.</p>" +
+      "<div class='hh-search hh-anim' style='--d:380ms'>" +
+      "<svg class='hh-search-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' aria-hidden='true'><circle cx='10.5' cy='10.5' r='7'/><path d='M16 16 21 21'/></svg>" +
+      "<input id='home-search' type='search' placeholder='חיפוש נושא…' aria-label='חיפוש נושא' autocomplete='off'>" +
+      "<div class='hh-results' id='home-results' role='listbox' aria-label='תוצאות חיפוש'></div></div>" +
+      "<div class='hh-ctas hh-anim' style='--d:470ms'>" +
+      "<a class='hh-cta main' href='?course=" + c.id + "&practice=1'>" +
+      "<span class='target'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.4' fill='currentColor'/></svg></span>" +
+      "תרגול שחזורים</a>" +
+      "<a class='hh-cta ghost' href='?course=" + c.id + "&chapters=1'>לכל הפרקים ↙</a></div>" +
+      "<div class='hh-stats hh-anim' style='--d:560ms'>" +
+      "<span><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><path d='M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1Z'/><path d='M5 16h14'/></svg><b>" +
+      c.topics.length + "</b> סיכומי נושא</span>" +
+      "<span><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M10 8.5 16 12l-6 3.5Z' fill='currentColor' stroke='none'/></svg><b>" +
+      artCount + "</b> איורים מונפשים</span>" +
+      "<span><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='m8.5 12.5 2.5 2.5 4.5-5.5'/></svg><b>" +
+      qCount + "</b> שאלות שחזור</span></div>" +
+      "<div class='hh-progress hh-anim' style='--d:650ms'>" +
+      "<div class='hh-ring'><svg width='92' height='92' viewBox='0 0 92 92' aria-hidden='true'>" +
+      "<defs><linearGradient id='hh-ring-grad' x1='0' y1='0' x2='1' y2='1'>" +
+      "<stop offset='0%' stop-color='#2fd3bd'/><stop offset='100%' stop-color='#e6b34d'/></linearGradient></defs>" +
+      "<circle class='ring-bg' cx='46' cy='46' r='40' fill='none' stroke-width='8'/>" +
+      "<circle class='ring-fg' cx='46' cy='46' r='40' fill='none' stroke-width='8' " +
+      "stroke-dasharray='" + circ + "' stroke-dashoffset='" + (circ * (1 - p.pct / 100)) + "'/></svg>" +
+      "<b>" + p.pct + "%</b></div>" +
+      "<div><h3>התקדמות הלמידה</h3>" + continueHtml + "</div></div>" +
+      "</div></div>" +
+      "<div class='scroll-cue'>גללו לפרקים</div></section>";
+
+    html += chapterCardsHtml(c);
+    html += "<div class='course-body'>" + practiceCta(c) + "</div>";
+    main.innerHTML = html;
+    initHeroPointer(); initReveal();
+
+    /* חיפוש מהיר מהבית */
+    var input = document.getElementById("home-search");
+    var results = document.getElementById("home-results");
+    input.addEventListener("input", function () {
+      var q = input.value.trim();
+      if (!q) { results.className = "hh-results"; results.innerHTML = ""; return; }
+      var hits = c.topics.filter(function (t) {
+        return (t.title + " " + t.lead).indexOf(q) !== -1;
+      }).slice(0, 8);
+      results.innerHTML = hits.length
+        ? hits.map(function (t) {
+            return "<a href='?course=" + c.id + "&topic=" + t.id + "' role='option'>" +
+              esc(t.title) + "<small>" + esc(groupOf(t.id).name) + "</small></a>";
+          }).join("")
+        : "<div class='none'>לא נמצא נושא שמתאים לחיפוש.</div>";
+      results.className = "hh-results open";
+    });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { input.value = ""; results.className = "hh-results"; }
+      if (e.key === "Enter") {
+        var first = results.querySelector("a");
+        if (first) location.href = first.getAttribute("href");
+      }
+    });
+    document.addEventListener("click", function (e) {
+      if (!results.contains(e.target) && e.target !== input)
+        results.className = "hh-results";
+    });
   }
 
   function practiceCta(c) {
@@ -315,7 +600,11 @@
     document.title = c.title + " | אתר לימודים";
     var p = progressOf(c);
     var totalQ = c.topics.reduce(function (a, t) { return a + (t.questions ? t.questions.length : 0); }, 0);
-    var html = heroHtml("קלרקשיפ · סמסטר א׳ · חמישה פרקים", c.title, c.description,
+    var html = "<nav class='crumb-nav' aria-label='ניווט חזרה'>" +
+      "<a href='./'>כל הקורסים</a><span aria-hidden='true'>/</span>" +
+      "<a href='?course=" + c.id + "'>" + esc(c.title) + "</a><span aria-hidden='true'>/</span>" +
+      "<span aria-current='page'>הפרקים</span></nav>" +
+      heroHtml("קלרקשיפ · סמסטר א׳ · חמישה פרקים", c.title, c.description,
       [[p.total, "נושאים"], [totalQ, "שאלות חזרה"], [p.done, "נלמדו"]], p.pct, "עיניים");
     html += "<div class='course-body'>";
     html += practiceCta(c);
@@ -327,7 +616,7 @@
     GROUPS.forEach(function (g, gi) {
       var ts = c.topics.filter(function (t) { return g.topics.indexOf(t.id) !== -1; });
       if (!ts.length) return;
-      html += "<section class='chapter' style='" + gStyle(g) + "'>" +
+      html += "<section class='chapter' id='chapter-" + (gi + 1) + "' style='" + gStyle(g) + "'>" +
         "<div class='chapter-ghost' aria-hidden='true'>" + pad(gi + 1) + "</div>" +
         "<div class='chapter-head reveal'><div><div class='chapter-num'>פרק " + pad(gi + 1) + "</div>" +
         "<h3>" + esc(g.name) + "</h3></div><p>" + esc(g.desc) + "</p>" +
@@ -348,6 +637,10 @@
     html += "</div>";
     main.innerHTML = html;
     initHeroPointer(); initEyeMap(); initReveal();
+    if (location.hash) {
+      var anchor = document.querySelector(location.hash);
+      if (anchor) setTimeout(function () { anchor.scrollIntoView({ behavior: "smooth" }); }, 60);
+    }
     document.getElementById("card-search").addEventListener("input", function (e) {
       var q = e.target.value.trim();
       var anyVisible = false;
@@ -393,7 +686,9 @@
       html += "</ul></div>";
     }
     html += "</div><a class='side-home' href='?course=" + c.id + "&practice=1'>תרגול שחזורים ←</a>" +
-      "<a class='side-home' href='?course=" + c.id + "'>← כל הפרקים בקורס</a>";
+      "<a class='side-home' href='?course=" + c.id + "&chapters=1'>← כל הפרקים בקורס</a>" +
+      "<a class='side-home' href='?course=" + c.id + "'>← מסך הקורס</a>" +
+      "<a class='side-home' href='./'>→ כל הקורסים</a>";
     side.innerHTML = html;
     document.getElementById("search").addEventListener("input", function (e) {
       var q = e.target.value.trim();
@@ -428,7 +723,7 @@
     var idx = c.topics.indexOf(t);
     var html = "<article class='topic' style='" + gStyle(g) + "'>" +
       "<div class='topic-band'><div class='ghost' aria-hidden='true'>" + pad(idx + 1) + "</div>" +
-      "<div class='crumb'>" + esc(c.title) + " · " + esc(g.name) +
+      "<div class='crumb'><a href='./'>כל הקורסים</a> · <a href='?course=" + c.id + "'>" + esc(c.title) + "</a> · " + esc(g.name) +
       " · נושא " + (idx + 1) + " מתוך " + c.topics.length + "</div>" +
       "<h2>" + esc(t.title) + "</h2></div>" +
       "<p class='lead'>" + esc(t.lead) + "</p>";
@@ -522,14 +817,15 @@
     });
   }
 
-  /* אתחול לפי כתובת */
+  /* אתחול לפי כתובת: נחיתה כללית, מסך קורס, פרקים, נושא, תרגול */
   if (!course) {
-    renderHome();
+    renderLanding();
     if (courseId) {
       var note = document.createElement("p");
-      note.className = "no-results"; note.style.display = "block";
+      note.className = "landing-note"; note.setAttribute("role", "alert");
       note.textContent = "הקישור הוביל לקורס שלא קיים. הנה הקורסים שכן יש:";
-      main.querySelector(".course-body").prepend(note);
+      var anchor = document.getElementById("courses");
+      if (anchor) anchor.prepend(note);
     }
     return;
   }
@@ -543,7 +839,11 @@
       titles[topicId] ? topicId : null);
     return;
   }
-  if (!topicId) { renderCourse(course); return; }
+  if (!topicId) {
+    if (params.get("chapters")) renderCourse(course);
+    else renderCourseHome(course);
+    return;
+  }
   var topic = course.topics.filter(function (t) { return t.id === topicId; })[0] || course.topics[0];
   renderSide(course, topic);
   renderTopic(course, topic);

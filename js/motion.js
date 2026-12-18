@@ -11,9 +11,14 @@
     var hero = main.querySelector(".hero");
     if (!hero || main.querySelector(".topic-marquee")) return;
     var names = [];
-    (window.COURSES || []).forEach(function (c) {
-      c.topics.forEach(function (t) { names.push(t.title); });
-    });
+    if (!new URLSearchParams(location.search).get("course")) {
+      names = ["רפואת עיניים", "פסיכיאטריה", "נוירולוגיה", "אף אוזן וגרון",
+        "שיקום", "מקצוענות ברפואה", "בשורה מרה", "אורולוגיה"];
+    } else {
+      (window.COURSES || []).forEach(function (c) {
+        c.topics.forEach(function (t) { names.push(t.title); });
+      });
+    }
     if (!names.length) return;
     var seq = names.map(function (n) { return "<span>" + n + "</span><b>·</b>"; }).join("");
     var div = document.createElement("div");
@@ -26,7 +31,7 @@
   /* הטיה עדינה לכרטיסים בעכבר */
   function addTilt() {
     if (reduced || coarse) return;
-    main.querySelectorAll(".topic-card,.course-feature,.practice-cta").forEach(function (card) {
+    main.querySelectorAll(".topic-card,.course-feature,.practice-cta,.chapter-card,.course-card").forEach(function (card) {
       if (card.dataset.tilt) return;
       card.dataset.tilt = "1";
       card.addEventListener("mousemove", function (e) {

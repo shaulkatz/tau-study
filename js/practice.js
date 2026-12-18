@@ -80,7 +80,7 @@ window.Practice = (function () {
             "' data-source='" + esc(s) + "'>" + esc(s) + " (" + n + ")</button>";
         }).join("");
       return "<section class='practice'>" +
-        "<div class='practice-hero'><a class='p-back' href='?course=" + course.id + "'>→ חזרה לפרקי הקורס</a><div class='kicker'>שחזורי בוחני כניסה · " + esc(course.title) + "</div>" +
+        "<div class='practice-hero'><a class='p-back' href='?course=" + course.id + "'>→ חזרה למסך הקורס</a><div class='kicker'>שחזורי בוחני כניסה · " + esc(course.title) + "</div>" +
         "<h2>תרגול שחזורים</h2><p>" + all.length + " שאלות אמיתיות מהשחזורים, עם תשובה והסבר. " +
         "בוחרים נושא ומקור, ואז מתרגלים שאלה אחרי שאלה או עושים מבחן מלא עם ציון.</p></div>" +
         "<div class='p-panel'><h3>1 · מה מתרגלים?</h3><div class='chips'>" + topicChips + "</div>" +
@@ -289,7 +289,7 @@ window.Practice = (function () {
     if (!all.length) {
       main.innerHTML = "<section class='practice'><div class='p-panel'>" +
         "<h3>אין עדיין שאלות שחזור</h3><p class='p-empty'>מאגר השאלות ריק כרגע. " +
-        "חזרו לסיכומים בינתיים.</p><a class='p-start' href='?course=" + course.id + "'>לפרקי הקורס</a></div></section>";
+        "חזרו לסיכומים בינתיים.</p><a class='p-start' href='?course=" + course.id + "'>למסך הקורס</a></div></section>";
       return;
     }
     draw();
