@@ -416,7 +416,7 @@
       var q = input.value.trim();
       if (!q) { results.className = "hh-results"; results.innerHTML = ""; return; }
       var hits = c.topics.filter(function (t) {
-        return (t.title + " " + t.lead).indexOf(q) !== -1;
+        return topicSearchText(t).indexOf(q) !== -1;
       }).slice(0, 8);
       results.innerHTML = hits.length
         ? hits.map(function (t) {
@@ -452,11 +452,11 @@
     var g = groupOf(t.id);
     var done = loadDone()[c.id + "/" + t.id];
     return "<a class='topic-card reveal" + (done ? " done" : "") + "' style='" + gStyle(g) +
-      ";--d:" + delay + "ms' data-search='" + esc(t.title + " " + t.lead) +
+      ";--d:" + delay + "ms' data-search='" + esc(topicSearchText(t)) +
       "' href='?course=" + c.id + "&topic=" + t.id + "'>" +
       "<span class='big-num'>" + pad(idx + 1) + "</span><h4>" + esc(t.title) + "</h4>" +
       "<p>" + esc(t.lead) + "</p>" +
-      "<span class='foot'><span>" + t.points.length + " נקודות מפתח · " +
+      "<span class='foot'><span>" + (t.chapter ? readingMinutes(t) + " דקות קריאה · " : t.points.length + " נקודות מפתח · ") +
       (t.questions ? t.questions.length : 0) + " שאלות</span>" +
       "<span class='done-badge'>✓ נלמד</span></span></a>";
   }
@@ -669,7 +669,7 @@
 
   function sideItem(c, t, active, done, g) {
     var key = c.id + "/" + t.id;
-    return "<li data-search='" + esc(t.title + " " + t.lead) + "'" +
+    return "<li data-search='" + esc(topicSearchText(t)) + "'" +
       (done[key] ? " class='done'" : "") + " style='" + gStyle(g) + "'>" +
       "<a href='?course=" + c.id + "&topic=" + t.id + "'" +
       (t.id === active.id ? " class='active'" : "") + ">" +
@@ -681,6 +681,30 @@
       (meta ? "<span>" + meta + "</span>" : "") + "</div>";
   }
 
+
+  function chapterText(t) {
+    if (!t.chapter) return "";
+    var parts = (t.chapter.intro || []).slice();
+    (t.chapter.sections || []).forEach(function (sec) {
+      parts.push(sec.h); parts = parts.concat(sec.paras || []);
+    });
+    if (t.chapter.case) parts.push(t.chapter.case.title, t.chapter.case.text);
+    if (t.chapter.bridge) parts.push(t.chapter.bridge);
+    return parts.join(" ");
+  }
+  function topicSearchText(t) { return t.title + " " + t.lead + " " + chapterText(t); }
+  function readingMinutes(t) {
+    var words = chapterText(t).split(/\s+/).filter(Boolean).length;
+    return Math.max(2, Math.round(words / 170));
+  }
+  function artHtml(t) {
+    var art = (window.TOPIC_ART || {})[t.id];
+    if (!art) return "";
+    return "<figure class='topic-art reveal'><h3 class='topic-art-title'>" +
+      esc(art.title) + "</h3><div class='topic-art-stage'>" + art.svg + "</div>" +
+      "<figcaption class='topic-art-caption'>" + esc(art.caption) + "</figcaption></figure>";
+  }
+
   function renderTopic(c, t) {
     document.title = t.title + " | " + c.title;
     var g = groupOf(t.id);
@@ -689,27 +713,49 @@
       "<div class='topic-band'><div class='ghost' aria-hidden='true'>" + pad(idx + 1) + "</div>" +
       "<div class='crumb'><a href='./'>כל הקורסים</a> · <a href='?course=" + c.id + "'>" + esc(c.title) + "</a> · " + esc(g.name) +
       " · נושא " + (idx + 1) + " מתוך " + c.topics.length + "</div>" +
-      "<h2>" + esc(t.title) + "</h2></div>" +
-      "<p class='lead'>" + esc(t.lead) + "</p>";
-    var art = (window.TOPIC_ART || {})[t.id];
-    if (art) {
-      html += "<figure class='topic-art reveal'><h3 class='topic-art-title'>" +
-        esc(art.title) + "</h3><div class='topic-art-stage'>" + art.svg + "</div>" +
-        "<figcaption class='topic-art-caption'>" + esc(art.caption) + "</figcaption></figure>";
-    }
-    html += secHead("נקודות מפתח", t.points.length + " נקודות");
-    html += "<ul class='points'>";
-    t.points.forEach(function (p, i) {
-      html += "<li class='reveal' style='--d:" + Math.min(i, 6) * 60 + "ms' data-n='" +
-        pad(i + 1) + "'><span>" + esc(p) + "</span></li>";
-    });
-    html += "</ul>";
-    var firstSentence = t.lead.split(". ")[0];
-    if (firstSentence && firstSentence.length > 24) {
-      html += "<div class='pull-quote reveal'><p>" + esc(firstSentence) + ".</p></div>";
+      "<h2>" + esc(t.title) + "</h2></div>";
+    if (t.chapter) {
+      var ch = t.chapter;
+      html += "<div class='chapter-meta'><span><b>" + readingMinutes(t) +
+        "</b> דקות קריאה</span><span><b>" + ch.sections.length +
+        "</b> חלקים בפרק</span><span>איור מסביר בתוך הטקסט</span></div>";
+      html += "<nav class='chapter-toc' aria-label='תוכן הפרק'>" +
+        ch.sections.map(function (sec, i) {
+          return "<a href='#sec-" + i + "'>" + esc(sec.h) + "</a>";
+        }).join("") + "</nav>";
+      html += "<div class='chapter-body chapter-intro'>" +
+        ch.intro.map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") + "</div>";
+      var firstSentence = t.lead.split(". ")[0];
+      if (firstSentence && firstSentence.length > 24) {
+        html += "<div class='pull-quote reveal'><p>" + esc(firstSentence) + ".</p></div>";
+      }
+      var artPlaced = false;
+      ch.sections.forEach(function (sec, i) {
+        html += "<section class='chapter-sec' id='sec-" + i + "'><h3><span class='sec-num'>חלק " +
+          (i + 1) + " מתוך " + ch.sections.length + "</span>" + esc(sec.h) + "</h3>" +
+          "<div class='chapter-body'>" +
+          sec.paras.map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") +
+          "</div>";
+        if (sec.art && !artPlaced) { html += artHtml(t); artPlaced = true; }
+        html += "</section>";
+      });
+      if (!artPlaced) html += artHtml(t);
+      if (ch.case) {
+        html += "<aside class='case-box reveal'><div class='case-kicker'>מהמרפאה</div><h3>" +
+          esc(ch.case.title) + "</h3><p>" + esc(ch.case.text) + "</p></aside>";
+      }
+    } else {
+      html += "<p class='lead'>" + esc(t.lead) + "</p>" + artHtml(t);
+      html += secHead("נקודות מפתח", t.points.length + " נקודות");
+      html += "<ul class='points'>";
+      t.points.forEach(function (pt, i) {
+        html += "<li class='reveal' style='--d:" + Math.min(i, 6) * 60 + "ms' data-n='" +
+          pad(i + 1) + "'><span>" + esc(pt) + "</span></li>";
+      });
+      html += "</ul>";
     }
     if (t.table) {
-      html += secHead("טבלת השוואה", "");
+      html += secHead("השוואה שעושה סדר", "");
       html += "<div class='table-wrap reveal'><table><thead><tr>";
       t.table.head.forEach(function (h) { html += "<th>" + esc(h) + "</th>"; });
       html += "</tr></thead><tbody>";
@@ -719,6 +765,10 @@
         html += "</tr>";
       });
       html += "</tbody></table></div>";
+    }
+    if (t.chapter && t.chapter.bridge) {
+      html += "<div class='bridge-box reveal'><h3>לאן זה מתחבר</h3><p>" +
+        esc(t.chapter.bridge) + "</p></div>";
     }
     if (t.redFlags && t.redFlags.length) {
       html += "<div class='redflags reveal'><div class='rf-ghost' aria-hidden='true'>!</div>" +

@@ -329,3 +329,25 @@ tbody tr:hover{background:color-mix(in srgb,var(--gc) 9%,var(--surface))}
   .font-ctl{display:none}
   .toolbar .search{margin-inline-start:0;width:100%}
 }
+
+/* ===== פרק לימוד זורם ===== */
+.chapter-meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin:26px 0 8px;color:var(--muted);font-weight:700;font-size:.92em}
+.chapter-meta b{color:var(--gc)}
+.chapter-toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.chapter-toc a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.9em;font-weight:700;background:var(--surface);transition:border-color .2s,transform .2s}
+.chapter-toc a:hover{border-color:var(--gc);transform:translateY(-2px)}
+.chapter-body{max-width:68ch}
+.chapter-body p{line-height:1.92;margin:0 0 1.15em;font-weight:400}
+.chapter-intro p:first-of-type{font-family:"Frank Ruhl Libre",serif;font-size:1.22em;line-height:1.8}
+.chapter-intro p:first-of-type::first-letter{font-size:2.1em;line-height:.9;color:var(--gc);font-weight:900}
+.chapter-sec{scroll-margin-top:96px;margin-top:54px}
+.chapter-sec>h3{font-family:"Secular One","Frank Ruhl Libre",serif;font-weight:400;font-size:clamp(27px,3.6vw,38px);line-height:1.25;margin:0 0 20px;color:var(--ink)}
+.chapter-sec>h3 .sec-num{display:block;font-size:.42em;letter-spacing:.18em;color:var(--gc);font-family:"Heebo",sans-serif;font-weight:800;margin-bottom:8px}
+.case-box{margin:56px 0;padding:34px 38px;border-radius:8px;background:color-mix(in srgb,var(--gc) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));box-shadow:var(--shadow)}
+.case-box .case-kicker{color:var(--gc);font-weight:800;letter-spacing:.14em;font-size:.82em}
+.case-box h3{font-family:"Frank Ruhl Libre",serif;font-size:clamp(24px,3vw,32px);margin:8px 0 14px}
+.case-box p{line-height:1.9;margin:0;max-width:64ch}
+.bridge-box{margin:48px 0 8px;padding:28px 0 4px;border-top:3px solid var(--gc);max-width:68ch}
+.bridge-box h3{font-family:"Secular One",serif;font-weight:400;font-size:26px;margin:0 0 12px}
+.bridge-box p{line-height:1.9;margin:0}
+@media(max-width:640px){.case-box{padding:26px 22px}.chapter-sec{margin-top:42px}}

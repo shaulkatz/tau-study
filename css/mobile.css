@@ -1,0 +1,136 @@
+/* ליטוש מובייל: נטען אחרון ומתקן פריסה ברוחב טלפון בכל המסכים. */
+@media (max-width:900px){
+  html,body{overflow-x:clip}
+  img,svg,table{max-width:100%}
+  .top-inner{padding:10px 14px;gap:10px}
+  .brand{gap:8px;min-width:0}
+  .brand-eye{width:38px;height:24px;flex:none}
+  .brand-text strong{font-size:20px;white-space:nowrap}
+  button.theme{padding:10px 14px;min-height:44px;white-space:nowrap}
+  footer{padding:22px 16px 36px}
+
+  /* נחיתה כללית */
+  .landing-inner{padding:210px 16px 56px}
+  .landing-copy .hh-title{font-size:clamp(58px,17.5vw,92px);line-height:.98}
+  .landing-copy .hh-sub{font-size:19px}
+  .landing-copy .hh-desc{font-size:16px;line-height:1.7}
+  .hh-ctas{flex-wrap:wrap;gap:10px}
+  .hh-cta{flex:1 1 150px;justify-content:center;min-height:52px}
+  .hh-stats{flex-wrap:wrap;row-gap:8px}
+  .courses-home{padding:40px 14px 28px}
+  .course-card h4{font-size:23px}
+  .cc-meta span+span{margin-inline-start:10px;padding-inline-start:10px}
+  .cc-live{top:158px;inset-inline-start:16px}
+
+  /* מסך קורס עיניים */
+  .hh-grid{padding:6px 14px 0}
+  .iris-wrap{width:min(76vw,380px)}
+  .hh-copy{margin-top:-34px}
+  .hh-kicker{font-size:13.5px;padding:7px 14px;max-width:94vw}
+  .hh-title{font-size:clamp(56px,16.5vw,88px)}
+  .hh-label{padding:5px 9px 6px;min-height:44px;justify-content:center}
+  .hh-label b{font-size:12.5px}
+  .hh-label small{display:none}
+  .lbl-cornea{left:74%;top:9%}
+  .lbl-lens{left:86%;top:42%}
+  .lbl-retina{left:72%;top:82%}
+  .lbl-angle{left:19%;top:14%}
+  .hh-search{max-width:none}
+  .hh-search input{min-height:52px}
+  .hh-progress{width:100%;box-sizing:border-box}
+  .chapters-strip{padding-bottom:14px}
+  .chapter-card{flex-basis:min(82vw,320px)}
+
+  /* פרקים */
+  .chapters-banner{padding:26px 16px 30px;gap:12px}
+  .cb-iris{width:min(46vw,190px)}
+  .cb-title{font-size:clamp(44px,13vw,64px)}
+  .cb-stats{gap:12px 20px}
+  .cb-stats b{font-size:22px}
+  .toolbar{gap:12px;margin-top:24px}
+  .toolbar h3{font-size:26px}
+  .search{font-size:16px;min-height:50px}
+  .chapter{margin-top:44px}
+  .chapter-head{gap:8px 14px;padding-bottom:12px}
+  .chapter-head h3{font-size:clamp(30px,9vw,42px)}
+  .chapter-head .count{margin-inline-start:0;width:100%}
+  .topic-card{padding:22px 20px 18px}
+  .topic-card .big-num{font-size:48px}
+  .topic-card .foot{flex-wrap:wrap}
+
+  /* ניווט צד במובייל */
+  nav.side{margin-top:12px}
+  .side-groups{gap:14px;scroll-snap-type:x proximity;padding-bottom:12px}
+  .side-group{min-width:min(72vw,240px);scroll-snap-align:start}
+  .topic-list a{min-height:44px;padding:10px}
+
+  /* פרק לימוד */
+  article.topic{padding-top:18px}
+  .topic-band{padding:30px 20px 26px}
+  .topic-band .crumb{letter-spacing:.04em;font-size:12.5px;line-height:1.7}
+  .topic-band h2{font-size:clamp(36px,11vw,52px);max-width:none}
+  .chapter-meta{gap:6px 16px;font-size:.88em}
+  .chapter-toc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chapter-toc::-webkit-scrollbar{display:none}
+  .chapter-toc a{flex:none;min-height:44px;display:inline-flex;align-items:center}
+  .chapter-body p{line-height:1.85}
+  .chapter-intro p:first-of-type{font-size:1.14em}
+  .chapter-sec{margin-top:40px;scroll-margin-top:76px}
+  .chapter-sec>h3{font-size:clamp(25px,7.4vw,32px)}
+  .pull-quote{margin:36px 0;padding-inline-start:18px}
+  .pull-quote p{font-size:clamp(21px,6vw,27px)}
+  .case-box{margin:40px 0;padding:24px 20px}
+  .bridge-box{margin-top:38px}
+  .sec-head{margin:38px 0 14px;gap:10px}
+  .sec-head h3{font-size:clamp(24px,7vw,30px)}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .table-wrap table{min-width:560px}
+  th,td{padding:12px 13px}
+  .redflags{padding:24px 18px;margin:40px 0}
+  .redflags h3{font-size:30px}
+  .flip{min-height:200px}
+  .flip-inner{min-height:200px}
+  .done-row{min-height:52px;display:flex;align-items:center;gap:10px}
+  .topic-practice-link{display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box}
+  .prev-next{gap:12px}
+  .prev-next a{padding:18px 20px}
+
+  /* איור: גלילה בתוך הבמה בלבד, הכיתוב נשאר ברוחב המסך */
+  .topic-art{overflow:hidden;margin:30px 0;padding:20px 14px 16px}
+  .topic-art-stage{overflow-x:auto;-webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;padding-bottom:6px}
+  .topic-art svg{min-width:560px}
+  .topic-art .topic-art-caption{font-size:14.5px}
+
+  /* תרגול */
+  .practice{padding:20px 14px 54px}
+  .practice-hero h2{font-size:clamp(38px,11vw,54px)}
+  .practice-hero p{font-size:16.5px}
+  .p-panel{padding:20px 14px}
+  .chip{min-height:48px;padding:10px 15px}
+  .p-start{width:100%;text-align:center;box-sizing:border-box}
+  .p-runhead{flex-wrap:wrap}
+  .p-card{padding:20px 14px}
+  .p-q{font-size:clamp(21px,6vw,26px)}
+  .opt{min-height:60px;padding:14px 12px}
+  .opt-letter{width:36px;height:36px;flex:none}
+  .p-examnav{grid-template-columns:1fr 1fr;gap:10px}
+  .p-answered{grid-column:1/-1;order:-1}
+  .p-examnav .p-next,.p-examnav .p-ghost{width:100%;box-sizing:border-box}
+  .p-score-actions{flex-direction:column;align-items:stretch}
+  .p-score-actions .p-start,.p-score-actions .p-ghost{width:100%;box-sizing:border-box}
+  .p-review{padding:20px 16px}
+  .practice-cta{padding:22px 18px;gap:8px}
+  .practice-cta .pc-num{font-size:44px}
+}
+@media (max-width:400px){
+  .brand-text strong{font-size:18px}
+  button.theme{padding:9px 11px;font-size:13px}
+  .landing-inner{padding-top:180px}
+  .hh-cta{flex-basis:100%}
+  .course-cards{grid-template-columns:1fr}
+  .course-card.active{grid-column:span 1}
+  .chapter-card{flex-basis:86vw}
+  .topic-band{padding:26px 16px 22px}
+}
