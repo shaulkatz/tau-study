@@ -724,5 +724,155 @@
     };
   })();
 
+  /* ---------- איור קטן ורלוונטי לכל צעד למידה ---------- */
+  var stepArtCounter = 0;
+  function escSvg(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch];
+    });
+  }
+  function wrapLines(s, max) {
+    var words = String(s || '').split(/\s+/).filter(Boolean), lines = [], cur = '';
+    words.forEach(function (w) {
+      if ((cur + ' ' + w).trim().length > max && cur) { lines.push(cur); cur = w; }
+      else cur = (cur + ' ' + w).trim();
+    });
+    if (cur) lines.push(cur);
+    return lines.slice(0, 4);
+  }
+  function labelBox(cx, cy, w, h, s, c, fillOp) {
+    return rect(cx - w / 2, cy - h / 2, w, h, c || TEAL, fillOp == null ? 0.14 : fillOp,
+      c || TEAL, 2, 14) + tx(cx, cy, wrapLines(s, Math.max(10, Math.floor(w / 11))),
+      { s: 18, w: 800, lh: 24 });
+  }
+  function eyeStep(labels) {
+    var focus = labels[0] || 'העין';
+    var s = '';
+    /* קרני אור נכנסות משמאל */
+    s += arrow('step', 'M54,112 L188,158', GOLD, 4);
+    s += arrow('step', 'M42,190 L188,190', GOLD, 4);
+    s += arrow('step', 'M54,268 L188,222', GOLD, 4);
+    s += globe(390, 190, 132);
+    /* עצב ראייה */
+    s += path('M500,158 L626,140 L626,240 L500,222 Z', GOLD, 2.5, GOLD, 0.18);
+    s += ell(506, 190, 9, 30, GOLD, 0.55, GOLD, 2);
+    var ring = null;
+    if (/קרנית/.test(focus)) ring = [252, 190, 42, 86, BLUE];
+    else if (/לשכה|נוזל|זווית/.test(focus)) ring = [292, 190, 34, 72, TEAL];
+    else if (/קשתית|אישון/.test(focus)) ring = [306, 190, 30, 88, TEAL];
+    else if (/עדשה/.test(focus)) ring = [338, 190, 42, 76, GOLD];
+    else if (/זגוגית/.test(focus)) ring = [424, 190, 62, 82, BLUE];
+    else if (/רשתית|מקולה/.test(focus)) ring = [492, 190, 48, 112, ORANGE];
+    else if (/עצב/.test(focus)) ring = [568, 190, 66, 62, GOLD];
+    if (ring) {
+      s += ell(ring[0], ring[1], ring[2], ring[3], ring[4], 0.16, ring[4], 5);
+      s += circ(ring[0], ring[1] - ring[3] - 8, 7, ring[4]);
+    }
+    s += chip(390, 38, Math.min(430, 150 + focus.length * 13), 'מודגש עכשיו: ' + focus, TEAL, { s: 18 });
+    var rest = labels.slice(1, 4);
+    rest.forEach(function (lab, i) {
+      s += chip(150 + i * 220, 342, 190, lab, COLS[(i + 1) % COLS.length], { s: 16 });
+    });
+    return s;
+  }
+  function flowStep(labels, cycle) {
+    var items = labels.slice(0, 4);
+    if (!items.length) items = ['מתחילים', 'מבינים', 'מחברים'];
+    var s = '', n = items.length, w = n === 4 ? 150 : 190;
+    items.forEach(function (lab, i) {
+      var cx = 620 - i * (n === 4 ? 180 : 235);
+      if (n === 3) cx = 590 - i * 230;
+      if (n === 2) cx = 510 - i * 300;
+      if (n === 1) cx = 360;
+      s += circ(cx, 92, 25, COLS[i % COLS.length], 0.2, COLS[i % COLS.length], 3);
+      s += t(cx, 100, String(i + 1), { s: 21, w: 800 });
+      s += labelBox(cx, 205, w, 118, lab, COLS[i % COLS.length]);
+      if (i < n - 1) {
+        var nextCx = n === 4 ? cx - 180 : n === 3 ? cx - 230 : cx - 300;
+        s += arrow('step', 'M' + (cx - w / 2 - 8) + ',205 L' + (nextCx + w / 2 + 8) + ',205',
+          COLS[i % COLS.length], 4);
+      }
+    });
+    if (cycle && n > 1) {
+      s += arrow('step', 'M150,292 Q360,356 590,292', GOLD, 3.5);
+      s += t(360, 348, 'וחוזר חלילה', { s: 17, w: 800, f: MUT });
+    }
+    return s;
+  }
+  function compareStep(labels) {
+    if (labels.length === 3) {
+      var out = '';
+      labels.forEach(function (lab, i) {
+        var cx = 592 - i * 232;
+        out += rect(cx - 106, 66, 212, 228, COLS[i % COLS.length], 0.1,
+          COLS[i % COLS.length], 2.5, 16);
+        out += circ(cx, 126, 27, COLS[i % COLS.length], 0.2, COLS[i % COLS.length], 3);
+        out += t(cx, 135, String(i + 1), { s: 21, w: 800 });
+        out += tx(cx, 218, wrapLines(lab, 15), { s: 20, w: 800, lh: 27 });
+      });
+      return out;
+    }
+    var a = labels[0] || 'מצב אחד', b = labels[1] || 'מצב שני';
+    var da = labels[2] || '', db = labels[3] || '';
+    return rect(386, 54, 300, 252, TEAL, 0.1, TEAL, 2.5, 16)
+      + rect(34, 54, 300, 252, ORANGE, 0.1, ORANGE, 2.5, 16)
+      + tx(536, 112, wrapLines(a, 18), { s: 22, w: 800, lh: 29 })
+      + tx(184, 112, wrapLines(b, 18), { s: 22, w: 800, lh: 29 })
+      + ln(430, 158, 642, 158, TEAL, 2) + ln(78, 158, 290, 158, ORANGE, 2)
+      + tx(536, 224, wrapLines(da, 22), { s: 18, w: 650, lh: 26 })
+      + tx(184, 224, wrapLines(db, 22), { s: 18, w: 650, lh: 26 })
+      + circ(360, 180, 27, SURF, 1, GOLD, 3) + t(360, 188, 'מול', { s: 17, w: 800 });
+  }
+  function layersStep(labels) {
+    var items = labels.slice(0, 5), s = '';
+    if (!items.length) items = ['שכבה חיצונית', 'שכבה אמצעית', 'שכבה פנימית'];
+    items.forEach(function (lab, i) {
+      var y = 58 + i * 58, c = COLS[i % COLS.length];
+      s += path('M130,' + y + ' Q360,' + (y - 24) + ' 590,' + y + ' L590,' + (y + 42) +
+        ' Q360,' + (y + 18) + ' 130,' + (y + 42) + ' Z', c, 2, c, 0.18 + i * 0.05);
+      s += t(360, y + 28, lab, { s: 18, w: 800 });
+    });
+    s += arrow('step', 'M650,70 L650,300', GOLD, 4);
+    s += tx(672, 188, ['מבחוץ', 'פנימה'], { s: 16, w: 800, f: MUT });
+    return s;
+  }
+  function scaleStep(labels) {
+    var items = labels.slice(0, 4), s = '';
+    if (items.length < 2) items = ['קל', 'חמור'];
+    s += rect(70, 158, 580, 34, TEAL, 0.16, TEAL, 2, 17);
+    s += path('M70,158 L650,158 L650,192 L70,192 Z', RED, 0, RED, 0.22);
+    items.forEach(function (lab, i) {
+      var x = items.length === 1 ? 360 : 650 - i * (580 / (items.length - 1));
+      s += circ(x, 175, 13, COLS[i % COLS.length], 1, SURF, 3);
+      s += tx(x, i % 2 ? 258 : 104, wrapLines(lab, 16), { s: 18, w: 800, lh: 24 });
+      s += ln(x, 188, x, i % 2 ? 222 : 140, MUT, 1.6, '2 5');
+    });
+    return s;
+  }
+  function warningStep(labels) {
+    var s = path('M360,42 L500,272 L220,272 Z', RED, 5, RED, 0.12)
+      + t(360, 218, '!', { s: 92, w: 800, f: RED });
+    labels.slice(0, 3).forEach(function (lab, i) {
+      s += chip(140 + i * 220, 326, 196, lab, i === 0 ? RED : GOLD, { s: 16 });
+    });
+    return s;
+  }
+  window.stepArt = function (art) {
+    if (!art) return '';
+    var labels = (art.labels || []).map(escSvg);
+    var inner;
+    if (art.kind === 'eye') inner = eyeStep(labels);
+    else if (art.kind === 'compare') inner = compareStep(labels);
+    else if (art.kind === 'layers') inner = layersStep(labels);
+    else if (art.kind === 'cycle') inner = flowStep(labels, true);
+    else if (art.kind === 'scale') inner = scaleStep(labels);
+    else if (art.kind === 'warning') inner = warningStep(labels);
+    else inner = flowStep(labels, false);
+    stepArtCounter += 1;
+    var svg = wrap('step' + stepArtCounter, 380, escSvg(art.caption || 'איור מסביר לצעד'), inner);
+    return svg.replace(/arr-step-/g, 'arr-step' + stepArtCounter + '-');
+  };
+
+
   window.TOPIC_ART = ART;
 })();

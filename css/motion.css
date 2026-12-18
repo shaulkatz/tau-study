@@ -47,7 +47,7 @@
 .topic-marquee .track{display:flex;gap:44px;width:max-content;
   animation:marquee 42s linear infinite}
 .topic-marquee:hover .track{animation-play-state:paused}
-.topic-marquee span{font-family:"Frank Ruhl Libre",serif;font-size:21px;font-weight:700;
+.topic-marquee span{font-family:"Assistant",sans-serif;font-size:21px;font-weight:700;
   color:var(--muted);white-space:nowrap}
 .topic-marquee b{color:var(--gold);font-weight:900}
 @keyframes marquee{to{transform:translateX(50%)}}

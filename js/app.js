@@ -4,7 +4,7 @@
 (function () {
   var DONE_KEY = "tau-study-done";
   var THEME_KEY = "tau-study-theme-v2"; /* גרסה חדשה: כהה כברירת מחדל */
-  var FONT_KEY = "tau-study-font";
+  var FONT_KEY = "tau-study-font-v2";
   var HERO = window.HERO_IMAGES || {}; /* תמונות גיבור כ־data URI, ראו data/assets.js */
 
   /* פרקים: צבע בהיר לכהה, עמוק לבהיר, ורקע פס כותרת */
@@ -53,9 +53,9 @@
     applyTheme(cur === "dark" ? "light" : "dark");
   });
 
-  var fontSize = parseFloat(localStorage.getItem(FONT_KEY)) || 17.5;
+  var fontSize = parseFloat(localStorage.getItem(FONT_KEY)) || 19.5;
   function applyFont() {
-    fontSize = Math.min(21, Math.max(15, fontSize));
+    fontSize = Math.min(23, Math.max(17, fontSize));
     document.documentElement.style.setProperty("--read-size", fontSize + "px");
     localStorage.setItem(FONT_KEY, String(fontSize));
   }
@@ -682,7 +682,26 @@
   }
 
 
+  function stepsOf(t) {
+    return (window.TOPIC_STEPS || {})[t.id] || null;
+  }
   function chapterText(t) {
+    var sd = stepsOf(t);
+    if (sd) {
+      var sp = [];
+      (sd.glossary || []).forEach(function (g) { sp.push(g[0], g[1]); });
+      (sd.steps || []).forEach(function (st) {
+        sp.push(st.part || "", st.h);
+        sp = sp.concat(st.body || []);
+        if (st.term) sp.push(st.term[0], st.term[1]);
+        sp.push(st.example || "", st.recap || "", st.partSummary || "");
+        if (st.art) { sp = sp.concat(st.art.labels || []); sp.push(st.art.caption || ""); }
+        if (st.check) sp.push(st.check.q, st.check.a);
+      });
+      if (t.chapter && t.chapter.case) sp.push(t.chapter.case.title, t.chapter.case.text);
+      if (t.chapter && t.chapter.bridge) sp.push(t.chapter.bridge);
+      return sp.join(" ");
+    }
     if (!t.chapter) return "";
     var parts = (t.chapter.intro || []).slice();
     (t.chapter.sections || []).forEach(function (sec) {
@@ -705,6 +724,61 @@
       "<figcaption class='topic-art-caption'>" + esc(art.caption) + "</figcaption></figure>";
   }
 
+  function glossaryHtml(sd) {
+    if (!sd.glossary || !sd.glossary.length) return "";
+    return "<section class='glossary-box reveal' id='glossary'><h3>מושגים שכדאי להכיר לפני שמתחילים</h3>" +
+      "<p>אלה המילים שנפגוש בפרק. לא צריך לשנן עכשיו. בכל פעם שמונח חדש יופיע, נסביר אותו שוב במילים פשוטות.</p>" +
+      "<dl class='glossary-grid'>" + sd.glossary.map(function (g) {
+        return "<div><dt>" + esc(g[0]) + "</dt><dd>" + esc(g[1]) + "</dd></div>";
+      }).join("") + "</dl></section>";
+  }
+  function stepArtHtml(st) {
+    if (!st.art || !window.stepArt) return "";
+    return "<figure class='step-art'><div class='step-art-stage'>" + window.stepArt(st.art) +
+      "</div>" + (st.art.caption ? "<figcaption>" + esc(st.art.caption) + "</figcaption>" : "") +
+      "</figure>";
+  }
+  function stepsHtml(sd) {
+    var html = "<p class='steps-intro'>נלמד את הנושא <strong>צעד אחד בכל פעם</strong>. " +
+      "בכל צעד יש רעיון אחד, הסבר קצר, דוגמה ואיור. אם משהו לא ברור, חזרו צעד אחד אחורה לפני שממשיכים.</p>";
+    var partNo = 0;
+    (sd.steps || []).forEach(function (st, i) {
+      if (st.part) {
+        partNo += 1;
+        html += "<div class='step-part reveal'><small>חלק " + partNo + "</small><h3>" +
+          esc(st.part) + "</h3></div>";
+      }
+      html += "<section class='step-card reveal' id='step-" + i + "'>" +
+        "<div class='step-head'><div class='step-num' aria-hidden='true'>" + (i + 1) + "</div>" +
+        "<div><div class='step-kicker'>צעד " + (i + 1) + " מתוך " + sd.steps.length + "</div>" +
+        "<h4>" + esc(st.h) + "</h4></div></div>" +
+        "<div class='step-body'>" +
+        (st.body || []).map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") +
+        "</div>";
+      if (st.term) {
+        html += "<div class='step-term'><b>מושג חדש: " + esc(st.term[0]) + "</b>" +
+          esc(st.term[1]) + "</div>";
+      }
+      if (st.example) {
+        html += "<div class='step-example'><b>דוגמה שתעזור לזכור</b>" + esc(st.example) + "</div>";
+      }
+      html += stepArtHtml(st);
+      if (st.recap) {
+        html += "<div class='step-recap'><b>במשפט אחד</b>" + esc(st.recap) + "</div>";
+      }
+      if (st.check) {
+        html += "<details class='step-check'><summary>בדיקת הבנה: " + esc(st.check.q) +
+          "</summary><p>" + esc(st.check.a) + "</p></details>";
+      }
+      html += "</section>";
+      if (st.partSummary) {
+        html += "<aside class='part-summary reveal'><b>סיכום החלק</b>" +
+          esc(st.partSummary) + "</aside>";
+      }
+    });
+    return html;
+  }
+
   function renderTopic(c, t) {
     document.title = t.title + " | " + c.title;
     var g = groupOf(t.id);
@@ -716,30 +790,42 @@
       "<h2>" + esc(t.title) + "</h2></div>";
     if (t.chapter) {
       var ch = t.chapter;
-      html += "<div class='chapter-meta'><span><b>" + readingMinutes(t) +
-        "</b> דקות קריאה</span><span><b>" + ch.sections.length +
-        "</b> חלקים בפרק</span><span>איור מסביר בתוך הטקסט</span></div>";
-      html += "<nav class='chapter-toc' aria-label='תוכן הפרק'>" +
-        ch.sections.map(function (sec, i) {
-          return "<a href='#sec-" + i + "'>" + esc(sec.h) + "</a>";
-        }).join("") + "</nav>";
-      html += "<div class='chapter-body chapter-intro'>" +
-        ch.intro.map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") + "</div>";
-      var firstSentence = t.lead.split(". ")[0];
-      if (firstSentence && firstSentence.length > 24) {
-        html += "<div class='pull-quote reveal'><p>" + esc(firstSentence) + ".</p></div>";
+      var sd = stepsOf(t);
+      if (sd && sd.steps && sd.steps.length) {
+        html += "<div class='chapter-meta'><span><b>" + readingMinutes(t) +
+          "</b> דקות קריאה</span><span><b>" + sd.steps.length +
+          "</b> צעדים קטנים</span><span>מושגים מוסברים, איור בכל צעד</span></div>";
+        html += "<nav class='chapter-toc' aria-label='צעדי הפרק'>" +
+          "<a href='#glossary'>מושגים</a>" +
+          sd.steps.map(function (st, i) {
+            return "<a href='#step-" + i + "'>" + (i + 1) + ". " + esc(st.h) + "</a>";
+          }).join("") + "</nav>";
+        html += glossaryHtml(sd);
+        html += stepsHtml(sd);
+        html += secHead("איור מסכם של הנושא", "כל התמונה ביחד");
+        html += artHtml(t);
+      } else {
+        html += "<div class='chapter-meta'><span><b>" + readingMinutes(t) +
+          "</b> דקות קריאה</span><span><b>" + ch.sections.length +
+          "</b> חלקים בפרק</span><span>איור מסביר בתוך הטקסט</span></div>";
+        html += "<nav class='chapter-toc' aria-label='תוכן הפרק'>" +
+          ch.sections.map(function (sec, i) {
+            return "<a href='#sec-" + i + "'>" + esc(sec.h) + "</a>";
+          }).join("") + "</nav>";
+        html += "<div class='chapter-body chapter-intro'>" +
+          ch.intro.map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") + "</div>";
+        var artPlaced = false;
+        ch.sections.forEach(function (sec, i) {
+          html += "<section class='chapter-sec' id='sec-" + i + "'><h3><span class='sec-num'>חלק " +
+            (i + 1) + " מתוך " + ch.sections.length + "</span>" + esc(sec.h) + "</h3>" +
+            "<div class='chapter-body'>" +
+            sec.paras.map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") +
+            "</div>";
+          if (sec.art && !artPlaced) { html += artHtml(t); artPlaced = true; }
+          html += "</section>";
+        });
+        if (!artPlaced) html += artHtml(t);
       }
-      var artPlaced = false;
-      ch.sections.forEach(function (sec, i) {
-        html += "<section class='chapter-sec' id='sec-" + i + "'><h3><span class='sec-num'>חלק " +
-          (i + 1) + " מתוך " + ch.sections.length + "</span>" + esc(sec.h) + "</h3>" +
-          "<div class='chapter-body'>" +
-          sec.paras.map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") +
-          "</div>";
-        if (sec.art && !artPlaced) { html += artHtml(t); artPlaced = true; }
-        html += "</section>";
-      });
-      if (!artPlaced) html += artHtml(t);
       if (ch.case) {
         html += "<aside class='case-box reveal'><div class='case-kicker'>מהמרפאה</div><h3>" +
           esc(ch.case.title) + "</h3><p>" + esc(ch.case.text) + "</p></aside>";

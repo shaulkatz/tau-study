@@ -1,16 +1,16 @@
 /* אתר לימודים: חוויית למידה קולנועית. כהה כברירת מחדל, פרקים בצבע, טיפוגרפיה גדולה. */
 :root{
   --bg:#07110f; --bg2:#0a1714; --surface:#0e1d19; --surface2:#122620;
-  --ink:#f2ecdd; --muted:#aebdb4; --line:#274039;
+  --ink:#f2ecdd; --muted:#c7d5cb; --line:#274039;
   --accent:#2fd3bd; --accent-deep:#073f3c; --accent-ink:#04211d;
   --gold:#e6b34d; --warn-bg:#2b0e0a; --warn-line:#ff6b5e; --warn-ink:#ffc9c0;
-  --ok:#4ade80; --read-size:17.5px;
+  --ok:#4ade80; --read-size:19.5px;
   --shadow:0 30px 60px -30px rgba(0,0,0,.85);
   --hero-ink:#f5efe0; --hero-muted:#c4d8cf;
 }
 html[data-theme="light"]{
   --bg:#f3eee1; --bg2:#eadfc8; --surface:#fffdf6; --surface2:#f7f1e2;
-  --ink:#16201c; --muted:#4d5d55; --line:#d8cbae;
+  --ink:#16201c; --muted:#3e4f46; --line:#d8cbae;
   --accent:#0b5d58; --accent-deep:#073f3c; --accent-ink:#ffffff;
   --gold:#8a5a10; --warn-bg:#fdecea; --warn-line:#b3261e; --warn-ink:#7c1a14;
   --ok:#177245; --shadow:0 30px 55px -32px rgba(22,32,28,.5);
@@ -20,8 +20,8 @@ html[data-theme="light"]{
 html[data-theme="light"] *{--gc:var(--gd,#0b5d58)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;color:var(--ink);line-height:1.7;overflow-x:hidden;
-  font-family:"Heebo","Segoe UI",Arial,sans-serif;
+body{margin:0;color:var(--ink);line-height:1.75;font-size:18px;overflow-x:hidden;
+  font-family:"Assistant","Segoe UI",Arial,sans-serif;
   background:
     radial-gradient(1200px 640px at 88% -12%, color-mix(in srgb,var(--accent) 17%,transparent), transparent 62%),
     radial-gradient(900px 560px at -12% 34%, color-mix(in srgb,var(--gold) 12%,transparent), transparent 60%),
@@ -40,7 +40,7 @@ header.top{position:sticky;top:0;z-index:70;
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .brand-eye{width:48px;height:30px;color:var(--accent)}
 .brand-text{display:flex;flex-direction:column;line-height:1.15}
-.brand-text strong{font-family:"Secular One","Frank Ruhl Libre",serif;font-size:24px;font-weight:400}
+.brand-text strong{font-family:"Secular One","Assistant",sans-serif;font-size:24px;font-weight:400}
 .brand-text small{color:var(--muted);font-size:12.5px}
 .spacer{flex:1}
 .font-ctl{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
@@ -100,7 +100,7 @@ footer{max-width:1320px;margin:0 auto;padding:26px 24px 44px;color:var(--muted);
   color:transparent;-webkit-text-stroke:2px color-mix(in srgb,var(--gc) 42%,transparent);
   pointer-events:none}
 .chapter-num{font-family:"Secular One",serif;font-size:20px;color:var(--gc);letter-spacing:.1em}
-.chapter-head h3{position:relative;z-index:1;font-family:"Secular One","Frank Ruhl Libre",serif;
+.chapter-head h3{position:relative;z-index:1;font-family:"Secular One","Assistant",sans-serif;
   font-weight:400;font-size:clamp(34px,5vw,56px);line-height:1.05;margin:0}
 .chapter-head p{position:relative;z-index:1;margin:0;color:var(--muted);font-size:16px;max-width:44ch}
 .chapter-head .count{margin-inline-start:auto;position:relative;z-index:1;color:var(--muted);
@@ -125,7 +125,7 @@ footer{max-width:1320px;margin:0 auto;padding:26px 24px 44px;color:var(--muted);
 .topic-card:hover::before{transform:scaleX(1)}
 .topic-card .big-num{font-family:"Secular One",serif;font-size:64px;line-height:.9;
   color:transparent;-webkit-text-stroke:2px var(--gc)}
-.topic-card h4{margin:0;font-family:"Frank Ruhl Libre",serif;font-weight:900;
+.topic-card h4{margin:0;font-family:"Assistant",sans-serif;font-weight:900;
   font-size:clamp(22px,2.4vw,29px);line-height:1.25}
 .topic-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.65;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -176,7 +176,7 @@ footer{max-width:1320px;margin:0 auto;padding:26px 24px 44px;color:var(--muted);
 .hotspot:hover,.hotspot:focus-visible,.hotspot.lit{transform:scale(1.3);
   background:color-mix(in srgb,var(--gc,#2fd3bd) 48%,transparent);outline:none}
 .hotspot .tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(4px);
-  background:var(--ink);color:var(--bg);font-family:"Heebo",sans-serif;font-weight:800;font-size:13.5px;
+  background:var(--ink);color:var(--bg);font-family:"Assistant",sans-serif;font-weight:800;font-size:13.5px;
   padding:5px 12px;border-radius:4px;white-space:nowrap;opacity:0;pointer-events:none;transition:.22s;direction:rtl}
 .hotspot:hover .tip,.hotspot:focus-visible .tip,.hotspot.lit .tip{opacity:1;transform:translateX(-50%)}
 .eye-legend{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -225,13 +225,13 @@ article.topic{position:relative;padding:30px 0 6px;font-size:var(--read-size)}
   font-family:"Secular One",serif;font-size:clamp(150px,24vw,270px);line-height:1;
   color:transparent;-webkit-text-stroke:2px rgba(245,239,224,.22);pointer-events:none}
 .topic-band .crumb{position:relative;font-size:14px;font-weight:800;letter-spacing:.16em;color:var(--gold)}
-.topic-band h2{position:relative;font-family:"Secular One","Frank Ruhl Libre",serif;font-weight:400;
+.topic-band h2{position:relative;font-family:"Secular One","Assistant",sans-serif;font-weight:400;
   font-size:clamp(40px,6vw,72px);margin:12px 0 0;line-height:1.04;max-width:14ch}
-article .lead{font-family:"Frank Ruhl Libre",serif;font-size:1.28em;line-height:1.75;
+article .lead{font-family:"Assistant",sans-serif;font-size:1.28em;line-height:1.75;
   margin:34px 0 6px;max-width:62ch}
 article .lead::first-letter{font-size:1.9em;line-height:1;color:var(--gc);font-weight:900}
 .sec-head{display:flex;align-items:baseline;gap:16px;margin:48px 0 18px}
-.sec-head h3{font-family:"Secular One",serif;font-weight:400;font-size:clamp(26px,3.4vw,36px);margin:0}
+.sec-head h3{font-family:"Assistant",sans-serif;font-weight:800;font-size:clamp(26px,3.4vw,36px);margin:0}
 .sec-head .rule{flex:1;height:3px;background:var(--gc);align-self:center}
 .sec-head span{color:var(--muted);font-weight:700;font-size:14px}
 ul.points{list-style:none;margin:0;padding:0}
@@ -243,7 +243,7 @@ ul.points li::before{content:attr(data-n);font-family:"Secular One",serif;font-s
   line-height:.95;color:transparent;-webkit-text-stroke:1.8px var(--gc)}
 .pull-quote{margin:52px 0;padding:6px 0 6px;border-inline-start:6px solid var(--gc);
   padding-inline-start:28px}
-.pull-quote p{font-family:"Frank Ruhl Libre",serif;font-weight:700;
+.pull-quote p{font-family:"Assistant",sans-serif;font-weight:700;
   font-size:clamp(24px,3.4vw,36px);line-height:1.45;margin:0;max-width:30ch}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;box-shadow:var(--shadow)}
 table{border-collapse:collapse;width:100%;font-size:.96em;background:var(--surface)}
@@ -258,7 +258,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--gc) 9%,var(--surface))}
 .redflags .rf-ghost{position:absolute;top:-.32em;inset-inline-end:.02em;
   font-family:"Secular One",serif;font-size:170px;line-height:1;color:transparent;
   -webkit-text-stroke:2px color-mix(in srgb,var(--warn-line) 38%,transparent);pointer-events:none}
-.redflags h3{position:relative;font-family:"Secular One",serif;font-weight:400;
+.redflags h3{position:relative;font-family:"Assistant",sans-serif;font-weight:800;
   font-size:clamp(30px,4vw,44px);color:var(--warn-ink);margin:0 0 16px;
   display:flex;align-items:center;gap:14px}
 .redflags h3 svg{width:38px;height:38px;flex:none;color:var(--warn-line)}
@@ -283,7 +283,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--gc) 9%,var(--surface))}
 .flip .qnum{font-family:"Secular One",serif;font-size:40px;line-height:1;
   color:transparent;-webkit-text-stroke:1.8px var(--gc)}
 .flip .back .qnum{-webkit-text-stroke-color:var(--gold)}
-.flip .qtext{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:1.22em;line-height:1.5}
+.flip .qtext{font-family:"Assistant",sans-serif;font-weight:700;font-size:1.22em;line-height:1.5}
 .flip .atext{font-size:1.05em;line-height:1.7}
 .flip .hint{margin-top:auto;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
 .flip .back .hint{color:var(--hero-muted)}
@@ -300,7 +300,7 @@ tbody tr:hover{background:color-mix(in srgb,var(--gc) 9%,var(--surface))}
   color:var(--ink);box-shadow:var(--shadow);transition:transform .3s,border-color .3s}
 .prev-next a:hover{transform:translateY(-5px);border-color:var(--gc)}
 .prev-next small{display:block;color:var(--gc);font-size:13px;font-weight:800;letter-spacing:.14em}
-.prev-next b{font-family:"Frank Ruhl Libre",serif;font-size:clamp(20px,2.6vw,27px);line-height:1.3}
+.prev-next b{font-family:"Assistant",sans-serif;font-size:clamp(20px,2.6vw,27px);line-height:1.3}
 .prev-next .next{text-align:left}
 
 /* ===== מובייל ===== */
@@ -336,18 +336,18 @@ tbody tr:hover{background:color-mix(in srgb,var(--gc) 9%,var(--surface))}
 .chapter-toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
 .chapter-toc a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--ink);text-decoration:none;font-size:.9em;font-weight:700;background:var(--surface);transition:border-color .2s,transform .2s}
 .chapter-toc a:hover{border-color:var(--gc);transform:translateY(-2px)}
-.chapter-body{max-width:68ch}
-.chapter-body p{line-height:1.92;margin:0 0 1.15em;font-weight:400}
-.chapter-intro p:first-of-type{font-family:"Frank Ruhl Libre",serif;font-size:1.22em;line-height:1.8}
+.chapter-body{max-width:62ch}
+.chapter-body p{line-height:1.95;margin:0 0 1.15em;font-weight:400}
+.chapter-intro p:first-of-type{font-size:1.08em;line-height:1.9;font-weight:600}
 .chapter-intro p:first-of-type::first-letter{font-size:2.1em;line-height:.9;color:var(--gc);font-weight:900}
 .chapter-sec{scroll-margin-top:96px;margin-top:54px}
-.chapter-sec>h3{font-family:"Secular One","Frank Ruhl Libre",serif;font-weight:400;font-size:clamp(27px,3.6vw,38px);line-height:1.25;margin:0 0 20px;color:var(--ink)}
-.chapter-sec>h3 .sec-num{display:block;font-size:.42em;letter-spacing:.18em;color:var(--gc);font-family:"Heebo",sans-serif;font-weight:800;margin-bottom:8px}
+.chapter-sec>h3{font-family:"Assistant",sans-serif;font-weight:800;font-size:clamp(27px,3.6vw,38px);line-height:1.25;margin:0 0 20px;color:var(--ink)}
+.chapter-sec>h3 .sec-num{display:block;font-size:.42em;letter-spacing:.18em;color:var(--gc);font-family:"Assistant",sans-serif;font-weight:800;margin-bottom:8px}
 .case-box{margin:56px 0;padding:34px 38px;border-radius:8px;background:color-mix(in srgb,var(--gc) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--gc) 45%,var(--line));box-shadow:var(--shadow)}
 .case-box .case-kicker{color:var(--gc);font-weight:800;letter-spacing:.14em;font-size:.82em}
-.case-box h3{font-family:"Frank Ruhl Libre",serif;font-size:clamp(24px,3vw,32px);margin:8px 0 14px}
+.case-box h3{font-family:"Assistant",sans-serif;font-size:clamp(24px,3vw,32px);margin:8px 0 14px}
 .case-box p{line-height:1.9;margin:0;max-width:64ch}
 .bridge-box{margin:48px 0 8px;padding:28px 0 4px;border-top:3px solid var(--gc);max-width:68ch}
-.bridge-box h3{font-family:"Secular One",serif;font-weight:400;font-size:26px;margin:0 0 12px}
+.bridge-box h3{font-family:"Assistant",sans-serif;font-weight:800;font-size:26px;margin:0 0 12px}
 .bridge-box p{line-height:1.9;margin:0}
 @media(max-width:640px){.case-box{padding:26px 22px}.chapter-sec{margin-top:42px}}

@@ -101,7 +101,7 @@ a.land-label:hover,a.land-label:focus-visible{transform:translate(-50%,-50%) sca
   transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .course-card:hover .cc-ico{transform:scale(1.1) rotate(-4deg)}
 .course-card .cc-ico svg{width:42px;height:42px}
-.course-card h4{font-family:"Frank Ruhl Libre",serif;font-weight:900;
+.course-card h4{font-family:"Assistant",sans-serif;font-weight:900;
   font-size:clamp(22px,2vw,28px);line-height:1.25;margin:20px 0 8px}
 .course-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.65}
 .course-card .cc-foot{margin-top:auto;padding-top:20px;display:flex;align-items:center;gap:12px}
